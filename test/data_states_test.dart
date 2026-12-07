@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fitness_habit_tracker/data/sample_data.dart';
 import 'package:fitness_habit_tracker/data/workouts.dart';
@@ -78,6 +79,24 @@ void main() {
     );
     expect(find.text('Workout log'), findsOneWidget);
     expect(find.text('Campus run'), findsOneWidget);
+  });
+
+  testWidgets('A saved workout is still there after a restart', (t) async {
+    // Both launches share one database, like the file on the phone.
+    final db = memoryDb();
+    addTearDown(db.close);
+    final first = await LabApp.open(t, '/workouts/log?mode=past', database: db);
+    await first.type(first.field('Workout title'), 'Campus run');
+    await first.textTap('Timed activity');
+    await first.type(first.field('Duration (minutes)'), '25');
+    await first.key('save-workout');
+    expect(find.text('Saved'), findsOneWidget);
+
+    // "Kill the app": throw away the widgets and providers, then relaunch.
+    await t.pumpWidget(const SizedBox());
+    final second = await LabApp.open(t, '/home', database: db);
+    expect(find.text('Campus run'), findsOneWidget);
+    expect(second.state.read(workoutsProvider).requireValue, hasLength(11));
   });
 
   testWidgets('An empty database shows the empty state', (t) async {
