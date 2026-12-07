@@ -332,23 +332,25 @@ class ExerciseSet {
 }
 
 class WorkoutExercise {
-  const WorkoutExercise(this.exerciseId, this.sets, {this.customName});
+  const WorkoutExercise(this.exerciseId, this.name, this.sets);
 
-  final String? customName;
-
+  /// The catalogue id ('manual' for an exercise typed by the user).
   final String exerciseId;
-  final List<ExerciseSet> sets;
 
-  String get name => customName ?? exerciseById(exerciseId)?.name ?? exerciseId;
+  /// Copied when the exercise is added, so a saved workout still shows its
+  /// exercise names when the catalogue (the wger API) is not reachable.
+  final String name;
+  final List<ExerciseSet> sets;
 }
 
 class Workout {
   const Workout({
     required this.id,
     required this.title,
-    required this.daysAgo,
+    required this.date,
     required this.startMinutes,
     required this.minutes,
+    required this.createdAt,
     this.type = WorkoutType.strength,
     this.exercises = const [],
     this.favourite = false,
@@ -356,7 +358,13 @@ class Workout {
 
   final String id;
   final String title;
-  final int daysAgo;
+
+  /// The calendar day of the workout. Stored as a real date, so "Today"
+  /// becomes "Yesterday" by itself after midnight.
+  final DateTime date;
+
+  /// When the record was saved. Lists show the newest first.
+  final DateTime createdAt;
 
   /// Start time, minutes after midnight.
   final int startMinutes;
@@ -365,16 +373,22 @@ class Workout {
   final List<WorkoutExercise> exercises;
 
   final bool favourite;
-  Workout copyWith({String? id, bool? favourite}) => Workout(
-    id: id ?? this.id,
-    title: title,
-    daysAgo: daysAgo,
-    startMinutes: startMinutes,
-    minutes: minutes,
-    type: type,
-    exercises: exercises,
-    favourite: favourite ?? this.favourite,
-  );
+
+  /// 0 for today, 1 for yesterday, and so on.
+  int get daysAgo => calendarDaysAgo(date);
+
+  Workout copyWith({String? id, bool? favourite, DateTime? createdAt}) =>
+      Workout(
+        id: id ?? this.id,
+        title: title,
+        date: date,
+        startMinutes: startMinutes,
+        minutes: minutes,
+        createdAt: createdAt ?? this.createdAt,
+        type: type,
+        exercises: exercises,
+        favourite: favourite ?? this.favourite,
+      );
 
   String get description => [
     dayLabel(daysAgo),
@@ -385,123 +399,143 @@ class Workout {
   ].join(' | ');
 }
 
-const sampleWorkouts = <Workout>[
-  Workout(
-    id: 'w1',
-    title: 'Push day',
-    daysAgo: 0,
-    startMinutes: 7 * 60 + 15,
-    minutes: 52,
-    exercises: [
-      WorkoutExercise('e1', [
-        ExerciseSet(10, 40),
-        ExerciseSet(8, 45),
-        ExerciseSet(8, 45),
-      ]),
-      WorkoutExercise('e11', [ExerciseSet(10, 12), ExerciseSet(10, 12)]),
-      WorkoutExercise('e14', [ExerciseSet(12), ExerciseSet(10)]),
-    ],
-  ),
-  Workout(
-    id: 'w2',
-    title: 'Evening run',
-    daysAgo: 1,
-    startMinutes: 18 * 60 + 30,
-    minutes: 30,
-    type: WorkoutType.timed,
-  ),
-  Workout(
-    id: 'w3',
-    title: 'Leg day',
-    daysAgo: 2,
-    startMinutes: 17 * 60,
-    minutes: 60,
-    exercises: [
-      WorkoutExercise('e7', [
-        ExerciseSet(8, 60),
-        ExerciseSet(8, 60),
-        ExerciseSet(6, 65),
-        ExerciseSet(6, 65, false),
-      ]),
-      WorkoutExercise('e8', [ExerciseSet(12, 10), ExerciseSet(12, 10)]),
-      WorkoutExercise('e10', [ExerciseSet(20), ExerciseSet(20)]),
-    ],
-  ),
-  Workout(
-    id: 'w4',
-    title: 'Pull day',
-    daysAgo: 4,
-    startMinutes: 17 * 60 + 45,
-    minutes: 48,
-    exercises: [
-      WorkoutExercise('e4', [ExerciseSet(6), ExerciseSet(6), ExerciseSet(5)]),
-      WorkoutExercise('e5', [ExerciseSet(10, 40), ExerciseSet(10, 40)]),
-      WorkoutExercise('e13', [ExerciseSet(12, 10), ExerciseSet(10, 10)]),
-    ],
-  ),
-  Workout(
-    id: 'w5',
-    title: 'Core and cardio',
-    daysAgo: 6,
-    startMinutes: 8 * 60,
-    minutes: 25,
-    exercises: [
-      WorkoutExercise('e15', [ExerciseSet(60), ExerciseSet(45)]),
-      WorkoutExercise('e16', [ExerciseSet(20), ExerciseSet(20)]),
-      WorkoutExercise('e20', [ExerciseSet(10), ExerciseSet(10)]),
-    ],
-  ),
-  Workout(
-    id: 'w6',
-    title: 'Cycling',
-    daysAgo: 8,
-    startMinutes: 16 * 60,
-    minutes: 45,
-    type: WorkoutType.timed,
-  ),
-  Workout(
-    id: 'w7',
-    title: 'Full body',
-    daysAgo: 9,
-    startMinutes: 18 * 60,
-    minutes: 55,
-    exercises: [
-      WorkoutExercise('e9', [ExerciseSet(5, 80), ExerciseSet(5, 80)]),
-      WorkoutExercise('e2', [ExerciseSet(15), ExerciseSet(12)]),
-      WorkoutExercise('e17', [ExerciseSet(15, 16), ExerciseSet(15, 16)]),
-    ],
-  ),
-  Workout(
-    id: 'w8',
-    title: 'Upper body',
-    daysAgo: 12,
-    startMinutes: 7 * 60,
-    minutes: 40,
-    exercises: [
-      WorkoutExercise('e6', [ExerciseSet(12, 35), ExerciseSet(10, 40)]),
-      WorkoutExercise('e12', [ExerciseSet(15, 6), ExerciseSet(12, 6)]),
-    ],
-  ),
-  Workout(
-    id: 'w9',
-    title: 'Morning walk',
-    daysAgo: 15,
-    startMinutes: 6 * 60 + 30,
-    minutes: 35,
-    type: WorkoutType.timed,
-  ),
-  Workout(
-    id: 'w10',
-    title: 'Leg day',
-    daysAgo: 19,
-    startMinutes: 17 * 60,
-    minutes: 50,
-    exercises: [
-      WorkoutExercise('e7', [ExerciseSet(8, 55), ExerciseSet(8, 55)]),
-      WorkoutExercise('e9', [ExerciseSet(5, 75)]),
-    ],
-  ),
-];
+/// Looks up the sample exercise name once, when the sample is built.
+WorkoutExercise _sample(String id, List<ExerciseSet> sets) =>
+    WorkoutExercise(id, exerciseById(id)!.name, sets);
+
+/// Built when called, so the dates are relative to the day they are seeded.
+/// The first record has the newest createdAt, so it is listed first.
+List<Workout> get sampleWorkouts {
+  final seededAt = DateTime.now();
+  DateTime order(int i) => seededAt.subtract(Duration(minutes: i));
+  return [
+    Workout(
+      id: 'w1',
+      title: 'Push day',
+      date: dateDaysAgo(0),
+      createdAt: order(0),
+      startMinutes: 7 * 60 + 15,
+      minutes: 52,
+      exercises: [
+        _sample('e1', [
+          ExerciseSet(10, 40),
+          ExerciseSet(8, 45),
+          ExerciseSet(8, 45),
+        ]),
+        _sample('e11', [ExerciseSet(10, 12), ExerciseSet(10, 12)]),
+        _sample('e14', [ExerciseSet(12), ExerciseSet(10)]),
+      ],
+    ),
+    Workout(
+      id: 'w2',
+      title: 'Evening run',
+      date: dateDaysAgo(1),
+      createdAt: order(1),
+      startMinutes: 18 * 60 + 30,
+      minutes: 30,
+      type: WorkoutType.timed,
+    ),
+    Workout(
+      id: 'w3',
+      title: 'Leg day',
+      date: dateDaysAgo(2),
+      createdAt: order(2),
+      startMinutes: 17 * 60,
+      minutes: 60,
+      exercises: [
+        _sample('e7', [
+          ExerciseSet(8, 60),
+          ExerciseSet(8, 60),
+          ExerciseSet(6, 65),
+          ExerciseSet(6, 65, false),
+        ]),
+        _sample('e8', [ExerciseSet(12, 10), ExerciseSet(12, 10)]),
+        _sample('e10', [ExerciseSet(20), ExerciseSet(20)]),
+      ],
+    ),
+    Workout(
+      id: 'w4',
+      title: 'Pull day',
+      date: dateDaysAgo(4),
+      createdAt: order(3),
+      startMinutes: 17 * 60 + 45,
+      minutes: 48,
+      exercises: [
+        _sample('e4', [ExerciseSet(6), ExerciseSet(6), ExerciseSet(5)]),
+        _sample('e5', [ExerciseSet(10, 40), ExerciseSet(10, 40)]),
+        _sample('e13', [ExerciseSet(12, 10), ExerciseSet(10, 10)]),
+      ],
+    ),
+    Workout(
+      id: 'w5',
+      title: 'Core and cardio',
+      date: dateDaysAgo(6),
+      createdAt: order(4),
+      startMinutes: 8 * 60,
+      minutes: 25,
+      exercises: [
+        _sample('e15', [ExerciseSet(60), ExerciseSet(45)]),
+        _sample('e16', [ExerciseSet(20), ExerciseSet(20)]),
+        _sample('e20', [ExerciseSet(10), ExerciseSet(10)]),
+      ],
+    ),
+    Workout(
+      id: 'w6',
+      title: 'Cycling',
+      date: dateDaysAgo(8),
+      createdAt: order(5),
+      startMinutes: 16 * 60,
+      minutes: 45,
+      type: WorkoutType.timed,
+    ),
+    Workout(
+      id: 'w7',
+      title: 'Full body',
+      date: dateDaysAgo(9),
+      createdAt: order(6),
+      startMinutes: 18 * 60,
+      minutes: 55,
+      exercises: [
+        _sample('e9', [ExerciseSet(5, 80), ExerciseSet(5, 80)]),
+        _sample('e2', [ExerciseSet(15), ExerciseSet(12)]),
+        _sample('e17', [ExerciseSet(15, 16), ExerciseSet(15, 16)]),
+      ],
+    ),
+    Workout(
+      id: 'w8',
+      title: 'Upper body',
+      date: dateDaysAgo(12),
+      createdAt: order(7),
+      startMinutes: 7 * 60,
+      minutes: 40,
+      exercises: [
+        _sample('e6', [ExerciseSet(12, 35), ExerciseSet(10, 40)]),
+        _sample('e12', [ExerciseSet(15, 6), ExerciseSet(12, 6)]),
+      ],
+    ),
+    Workout(
+      id: 'w9',
+      title: 'Morning walk',
+      date: dateDaysAgo(15),
+      createdAt: order(8),
+      startMinutes: 6 * 60 + 30,
+      minutes: 35,
+      type: WorkoutType.timed,
+    ),
+    Workout(
+      id: 'w10',
+      title: 'Leg day',
+      date: dateDaysAgo(19),
+      createdAt: order(9),
+      startMinutes: 17 * 60,
+      minutes: 50,
+      exercises: [
+        _sample('e7', [ExerciseSet(8, 55), ExerciseSet(8, 55)]),
+        _sample('e9', [ExerciseSet(5, 75)]),
+      ],
+    ),
+  ];
+}
 
 // ==================================================================== habits
 
@@ -510,7 +544,7 @@ class Habit {
     required this.id,
     required this.name,
     required this.weekdays,
-    this.sinceDaysAgo = 28,
+    required this.since,
     this.archived = false,
     this.reminderMinutes,
   });
@@ -521,7 +555,10 @@ class Habit {
   /// 1 = Monday ... 7 = Sunday, like DateTime.weekday.
   final Set<int> weekdays;
 
-  final int sinceDaysAgo;
+  /// The first day the habit counts. A real date, so streaks stay correct.
+  final DateTime since;
+
+  int get sinceDaysAgo => calendarDaysAgo(since);
   final bool archived;
 
   /// Reminder time in minutes after midnight, or null for no reminder.
@@ -530,33 +567,46 @@ class Habit {
   bool isScheduledOn(DateTime day) => weekdays.contains(day.weekday);
 }
 
-const sampleHabits = <Habit>[
-  Habit(
-    id: 'h1',
-    name: 'Drink water with every meal',
-    weekdays: {1, 2, 3, 4, 5, 6, 7},
-  ),
-  Habit(
-    id: 'h2',
-    name: 'Stretch for 10 minutes',
-    weekdays: {1, 2, 3, 4, 5, 6, 7},
-    reminderMinutes: 7 * 60 + 30,
-  ),
-  Habit(id: 'h3', name: 'Walk outside', weekdays: {1, 2, 3, 4, 5}),
-  Habit(
-    id: 'h4',
-    name: 'Strength session',
-    weekdays: {1, 3, 5},
-    reminderMinutes: 18 * 60,
-  ),
-  Habit(
-    id: 'h5',
-    name: 'Be in bed by 23:00',
-    weekdays: {1, 2, 3, 4, 7},
-    reminderMinutes: 22 * 60 + 30,
-  ),
-  Habit(id: 'h6', name: 'Read 10 pages', weekdays: {6, 7}),
-];
+/// Built when called. Every sample habit started 28 days before seeding.
+List<Habit> get sampleHabits {
+  final since = dateDaysAgo(28);
+  return [
+    Habit(
+      id: 'h1',
+      since: since,
+      name: 'Drink water with every meal',
+      weekdays: {1, 2, 3, 4, 5, 6, 7},
+    ),
+    Habit(
+      id: 'h2',
+      since: since,
+      name: 'Stretch for 10 minutes',
+      weekdays: {1, 2, 3, 4, 5, 6, 7},
+      reminderMinutes: 7 * 60 + 30,
+    ),
+    Habit(
+      id: 'h3',
+      since: since,
+      name: 'Walk outside',
+      weekdays: {1, 2, 3, 4, 5},
+    ),
+    Habit(
+      id: 'h4',
+      since: since,
+      name: 'Strength session',
+      weekdays: {1, 3, 5},
+      reminderMinutes: 18 * 60,
+    ),
+    Habit(
+      id: 'h5',
+      since: since,
+      name: 'Be in bed by 23:00',
+      weekdays: {1, 2, 3, 4, 7},
+      reminderMinutes: 22 * 60 + 30,
+    ),
+    Habit(id: 'h6', since: since, name: 'Read 10 pages', weekdays: {6, 7}),
+  ];
+}
 
 /// Ticks already made, written as "habitId@daysAgo".
 const sampleCompletions = <String>{

@@ -29,9 +29,8 @@ class _SetDraft {
 }
 
 class _ExerciseDraft {
-  _ExerciseDraft(this.id, this.name, this.sets, {this.customName});
+  _ExerciseDraft(this.id, this.name, this.sets);
   final String id, name;
-  final String? customName;
   final List<_SetDraft> sets;
   factory _ExerciseDraft.from(WorkoutExercise e) =>
       _ExerciseDraft(e.exerciseId, e.name, [
@@ -41,10 +40,9 @@ class _ExerciseDraft {
             kg: s.kg?.toString() ?? '',
             done: s.done,
           ),
-      ], customName: e.customName);
-  WorkoutExercise freeze() => WorkoutExercise(id, [
-    for (final s in sets) s.freeze(),
-  ], customName: customName);
+      ]);
+  WorkoutExercise freeze() =>
+      WorkoutExercise(id, name, [for (final s in sets) s.freeze()]);
 }
 
 class WorkoutLogScreen extends ConsumerStatefulWidget {
@@ -94,7 +92,7 @@ class _WorkoutLogScreenState extends ConsumerState<WorkoutLogScreen> {
         _duration.text = w.minutes > 0 ? '${w.minutes}' : '';
         _start = w.startMinutes;
         _type = w.type;
-        _day = dateDaysAgo(w.daysAgo);
+        _day = w.date;
         _exercises.addAll(w.exercises.map(_ExerciseDraft.from));
       }
     }
@@ -111,11 +109,8 @@ class _WorkoutLogScreenState extends ConsumerState<WorkoutLogScreen> {
   }
 
   int _elapsed = 0;
-  void _append(Exercise e) => _exercises.add(
-    _ExerciseDraft(e.id, e.name, [
-      _SetDraft(),
-    ], customName: e.id == 'manual' ? e.name : null),
-  );
+  void _append(Exercise e) =>
+      _exercises.add(_ExerciseDraft(e.id, e.name, [_SetDraft()]));
   @override
   void dispose() {
     _ticker?.cancel();
@@ -147,9 +142,10 @@ class _WorkoutLogScreenState extends ConsumerState<WorkoutLogScreen> {
     final workout = Workout(
       id: id ?? '',
       title: _title.text.trim(),
-      daysAgo: live ? 0 : calendarDaysAgo(_day),
+      date: live ? today() : _day,
       startMinutes: _start,
       minutes: minutes,
+      createdAt: DateTime.now(),
       type: _type,
       exercises: _type == WorkoutType.strength
           ? [for (final e in _exercises) e.freeze()]

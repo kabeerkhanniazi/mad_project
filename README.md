@@ -28,6 +28,30 @@ From Welcome, choose **I already have an account**. For the demo, use `runner@ex
 3. On the detail screen, cancel a deletion, then confirm it. Tap **Undo** to restore the record. Swiping a workout card to the left offers the same confirmation and undo. Home, History and the current week’s total all read the change.
 4. In **Settings**, change the weekly target or switch to **Dark**. In **Habits**, tick a scheduled habit, then check **Home** and **Progress**. Restarting the app restores the sample session.
 
+## Data
+
+**Path: Mixed.** Path A (Drift) keeps the user's own records on the device: workouts, habits with their daily ticks, and settings. Path C (REST) reads the exercise catalogue from the public [wger API](https://wger.de/api/v2/). Screens talk only to repository classes, never to Drift or HTTP directly.
+
+### Data Map
+
+| Screen | Data it shows or changes | Source | Read, Add, Update, Delete |
+|---|---|---|---|
+| Welcome | Nothing stored | none | — |
+| Account access | Display name and email after sign in or create account | Drift (settings) | Update |
+| Home | Recent workouts, weekly target, today's steps and habit count | Drift (workouts, habits, settings) | Read, Update (favourite), Delete (swipe) |
+| Workout history | All workouts, search by title, favourites filter | Drift (workouts) | Read, Update (favourite), Delete (swipe) |
+| Workout detail | One workout by ID, favourite, delete with undo | Drift (workouts) | Read, Update, Delete |
+| Workout log | New, past or edited workout with its exercises and sets | Drift (workouts) | Add, Update |
+| Exercise catalogue | Exercises with search, equipment and category filters | wger API | Read |
+| Exercise detail | One exercise by ID: muscles, equipment, instructions | wger API | Read |
+| Habits | Habits for the selected day, ticks and streaks | Drift (habits, completions) | Read, Update (tick) |
+| Habit editor | One habit: name, weekdays, reminder, archive | Drift (habits) | Add, Update, Delete (archive) |
+| Steps & goal | Daily goal and tracking switch; step readings are samples until the pedometer lab | Drift (settings) | Read, Update |
+| Progress | Weekly or monthly totals derived from workouts, habits and settings | Drift (derived) | Read |
+| Weekly summary | One week's totals and comparison | Drift (derived) | Read |
+| Settings & profile | Name, targets, reminder, theme, tracking, clear all data | Drift (settings, all tables) | Read, Update, Delete |
+| Result | Success, empty and error previews | none | — |
+
 ## Events
 
 Each row records an interaction exercised by the Flutter tests. A row for a reusable control applies wherever the indicated control appears. System date and time pickers use their standard editing, OK and Cancel controls.

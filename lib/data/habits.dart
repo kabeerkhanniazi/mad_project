@@ -34,7 +34,7 @@ final habitsProvider = NotifierProvider<HabitsNotifier, HabitLog>(
 class HabitsNotifier extends Notifier<HabitLog> {
   int _next = 1;
   @override
-  HabitLog build() => const HabitLog(sampleHabits, sampleCompletions);
+  HabitLog build() => HabitLog(sampleHabits, sampleCompletions);
 
   void save({
     String? id,
@@ -47,7 +47,7 @@ class HabitsNotifier extends Notifier<HabitLog> {
       id: id ?? 'habit-${_next++}',
       name: name,
       weekdays: Set.unmodifiable(weekdays),
-      sinceDaysAgo: existing?.sinceDaysAgo ?? 0,
+      since: existing?.since ?? today(),
       archived: existing?.archived ?? false,
       reminderMinutes: reminder,
     );
@@ -78,7 +78,7 @@ class HabitsNotifier extends Notifier<HabitLog> {
             id: h.id,
             name: h.name,
             weekdays: h.weekdays,
-            sinceDaysAgo: h.sinceDaysAgo,
+            since: h.since,
             archived: true,
             reminderMinutes: h.reminderMinutes,
           )

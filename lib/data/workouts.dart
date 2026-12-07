@@ -14,13 +14,19 @@ class WorkoutsNotifier extends Notifier<List<Workout>> {
   List<Workout> build() => List.unmodifiable(sampleWorkouts);
 
   void add(Workout draft) {
-    state = [draft.copyWith(id: 'session-${_next++}'), ...state];
+    state = [
+      draft.copyWith(id: 'session-${_next++}', createdAt: DateTime.now()),
+      ...state,
+    ];
   }
 
   void update(Workout edited) {
     state = [
       for (final w in state)
-        if (w.id == edited.id) edited.copyWith(favourite: w.favourite) else w,
+        if (w.id == edited.id)
+          edited.copyWith(favourite: w.favourite, createdAt: w.createdAt)
+        else
+          w,
     ];
   }
 
