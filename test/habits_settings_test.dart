@@ -64,7 +64,7 @@ void main() {
     expect(find.text('Yesterday'), findsOneWidget);
     await a.tip('Next day');
     final old = a.state.read(weekSummaryProvider(0)).habitsDone;
-    final ticked = a.state.read(habitsProvider).isDone('h1', 0);
+    final ticked = a.state.read(habitsProvider).requireValue.isDone('h1', 0);
     await a.key('habit-check-h1');
     expect(
       a.state.read(weekSummaryProvider(0)).habitsDone,
@@ -86,13 +86,13 @@ void main() {
     await a.tap(find.textContaining('Reminder time:'));
     await a.textTap('OK');
     await a.key('save-habit');
-    final h = a.state.read(habitsProvider).habits.first;
+    final h = a.state.read(habitsProvider).requireValue.habits.first;
     expect(h.name, 'Read for class');
     expect(h.reminderMinutes, isNotNull);
     await a.key('habit-check-${h.id}');
     final card = find.byKey(ValueKey(h.id));
     await a.tap(find.descendant(of: card, matching: find.text('Edit')));
-    expect(a.state.read(habitsProvider).isDone(h.id, 0), isTrue);
+    expect(a.state.read(habitsProvider).requireValue.isDone(h.id, 0), isTrue);
     await a.type(find.byKey(const Key('habit-name')), 'Read one chapter');
     await a.key('save-habit');
     await a.tap(find.descendant(of: card, matching: find.text('Edit')));
@@ -101,7 +101,10 @@ void main() {
     await a.textTap('Archive habit');
     await a.textTap('Archive');
     expect(find.text('Read one chapter'), findsNothing);
-    expect(a.state.read(habitsProvider).habits.first.archived, isTrue);
+    expect(
+      a.state.read(habitsProvider).requireValue.habits.first.archived,
+      isTrue,
+    );
     // Archive a seeded habit to check visibility and its old ticks on a past day.
     await a.tap(
       find.descendant(
@@ -113,7 +116,7 @@ void main() {
     await a.textTap('Archive');
     await a.tip('Previous day');
     expect(find.text('Drink water with every meal'), findsOneWidget);
-    expect(a.state.read(habitsProvider).isDone('h1', 1), isTrue);
+    expect(a.state.read(habitsProvider).requireValue.isDone('h1', 1), isTrue);
   });
 
   testWidgets(
@@ -227,7 +230,7 @@ void main() {
       expect(find.text('No steps recorded yet'), findsOneWidget);
       final fresh = await LabApp.open(t, '/home');
       expect(fresh.state.read(workoutsProvider).requireValue.length, 10);
-      expect(fresh.state.read(habitsProvider).habits.length, 6);
+      expect(fresh.state.read(habitsProvider).requireValue.habits.length, 6);
       expect(fresh.state.read(settingsProvider).stepGoal, 8000);
     },
   );

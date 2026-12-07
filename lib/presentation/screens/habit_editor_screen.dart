@@ -41,9 +41,8 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
     super.initState();
     final h = widget.habitId == null
         ? null
-        : ref
-              .read(habitsProvider)
-              .habits
+        // Opened from the Habits list, so the habits are already loaded.
+        : (ref.read(habitsProvider).valueOrNull ?? emptyHabitLog).habits
               .where((h) => h.id == widget.habitId && !h.archived)
               .firstOrNull;
     if (h != null) {
@@ -82,20 +81,27 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
     setState(() {
       _nameError = _name.text.trim().isEmpty ? 'Give the habit a name' : null;
       _daysError = _weekdays.isEmpty ? 'Choose at least one day' : null;
     });
     if (_nameError != null || _daysError != null) return;
-    ref
-        .read(habitsProvider.notifier)
-        .save(
-          id: widget.habitId,
-          name: _name.text.trim(),
-          weekdays: _weekdays,
-          reminder: _remind ? _reminderMinutes : null,
-        );
+    try {
+      await ref
+          .read(habitsRepositoryProvider)
+          .save(
+            id: widget.habitId,
+            name: _name.text.trim(),
+            weekdays: _weekdays,
+            reminder: _remind ? _reminderMinutes : null,
+          );
+    } catch (e) {
+      // Write failed: keep the form open with what the user typed.
+      if (mounted) showSnack(context, 'Could not save: $e');
+      return;
+    }
+    if (!mounted) return;
     showSnack(context, 'Habit saved');
     backOr(context, '/habits');
   }
@@ -110,7 +116,13 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
       action: 'Archive',
     );
     if (!ok || !mounted) return;
-    ref.read(habitsProvider.notifier).archive(widget.habitId!);
+    try {
+      await ref.read(habitsRepositoryProvider).archive(widget.habitId!);
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not save: $e');
+      return;
+    }
+    if (!mounted) return;
     showSnack(context, 'Habit archived');
     backOr(context, '/habits');
   }

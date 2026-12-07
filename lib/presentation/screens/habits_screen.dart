@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/format.dart';
 import '../../app/spacing.dart';
 import '../../data/habits.dart';
+import '../../data/sample_data.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/screen_body.dart';
@@ -26,11 +27,23 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
   /// Days before today being shown. 0 is today.
   var _daysBack = 0;
 
+  /// Only scheduled habits can be ticked. The stream redraws the list.
+  Future<void> _toggle(HabitLog log, Habit h) async {
+    if (!log.due(h, _daysBack)) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(habitsRepositoryProvider).toggle(h.id, _daysBack);
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Could not save: $e')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final date = dateDaysAgo(_daysBack);
-    final log = ref.watch(habitsProvider);
+    final async = ref.watch(habitsProvider); // loading, error or data
+    final log = async.valueOrNull ?? emptyHabitLog;
     final active = log.habits.where((h) => log.activeOn(h, _daysBack));
     final due = [
       for (final h in active)
@@ -82,7 +95,15 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
             onPressed: () => context.push('/habits/edit'),
           ),
           const SizedBox(height: Gap.s),
-          if (active.isEmpty)
+          if (async.hasError)
+            LoadErrorView(
+              what: 'habits',
+              error: async.error!,
+              onRetry: () => ref.invalidate(habitsProvider),
+            )
+          else if (!async.hasValue)
+            const LoadingView(label: 'Loading habits')
+          else if (active.isEmpty)
             const StatusView(
               icon: Icons.check_circle_outline,
               title: 'No habits yet',
@@ -104,8 +125,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                   key: Key('habit-check-${h.id}'),
                   controlAffinity: ListTileControlAffinity.leading,
                   value: log.isDone(h.id, _daysBack),
-                  onChanged: (v) =>
-                      ref.read(habitsProvider.notifier).toggle(h, _daysBack),
+                  onChanged: (v) => _toggle(log, h),
                   title: Text(h.name),
                   subtitle: Text(
                     '${log.streak(h, _daysBack)}-day streak | ${scheduleLabel(h.weekdays)}',

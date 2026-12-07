@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/format.dart';
+import 'db/app_database.dart';
+import 'db/drift_habits_repository.dart';
+import 'habits_repository.dart';
 import 'sample_data.dart';
 
 class HabitLog {
@@ -27,65 +30,15 @@ class HabitLog {
   }
 }
 
-final habitsProvider = NotifierProvider<HabitsNotifier, HabitLog>(
-  HabitsNotifier.new,
+/// What the screens show while the database is still loading.
+const emptyHabitLog = HabitLog([], {});
+
+// THE ONE LINE you change when the data source changes:
+final habitsRepositoryProvider = Provider<HabitsRepository>(
+  (ref) => DriftHabitsRepository(ref.watch(databaseProvider)),
 );
 
-class HabitsNotifier extends Notifier<HabitLog> {
-  int _next = 1;
-  @override
-  HabitLog build() => HabitLog(sampleHabits, sampleCompletions);
-
-  void save({
-    String? id,
-    required String name,
-    required Set<int> weekdays,
-    int? reminder,
-  }) {
-    final existing = state.habits.where((h) => h.id == id).firstOrNull;
-    final h = Habit(
-      id: id ?? 'habit-${_next++}',
-      name: name,
-      weekdays: Set.unmodifiable(weekdays),
-      since: existing?.since ?? today(),
-      archived: existing?.archived ?? false,
-      reminderMinutes: reminder,
-    );
-    state = HabitLog(
-      id == null
-          ? [h, ...state.habits]
-          : [
-              for (final old in state.habits)
-                if (old.id == id) h else old,
-            ],
-      state.completions,
-    );
-  }
-
-  void toggle(Habit habit, int day) {
-    if (!state.due(habit, day)) return;
-    final ticks = {...state.completions};
-    final key = '${habit.id}@$day';
-    if (!ticks.remove(key)) ticks.add(key);
-    state = HabitLog(state.habits, ticks);
-  }
-
-  void archive(String id) {
-    state = HabitLog([
-      for (final h in state.habits)
-        if (h.id == id)
-          Habit(
-            id: h.id,
-            name: h.name,
-            weekdays: h.weekdays,
-            since: h.since,
-            archived: true,
-            reminderMinutes: h.reminderMinutes,
-          )
-        else
-          h,
-    ], state.completions);
-  }
-
-  void clear() => state = const HabitLog([], {});
-}
+/// Habits and their ticks from the database (an `AsyncValue<HabitLog>`).
+final habitsProvider = StreamProvider<HabitLog>(
+  (ref) => ref.watch(habitsRepositoryProvider).watch(),
+);

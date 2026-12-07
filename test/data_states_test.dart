@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fitness_habit_tracker/data/habits.dart';
 import 'package:fitness_habit_tracker/data/sample_data.dart';
 import 'package:fitness_habit_tracker/data/workouts.dart';
 import 'package:fitness_habit_tracker/data/workouts_repository.dart';
@@ -97,6 +98,23 @@ void main() {
     final second = await LabApp.open(t, '/home', database: db);
     expect(find.text('Campus run'), findsOneWidget);
     expect(second.state.read(workoutsProvider).requireValue, hasLength(11));
+  });
+
+  testWidgets('A habit tick is still there after a restart', (t) async {
+    final db = memoryDb();
+    addTearDown(db.close);
+    final first = await LabApp.open(t, '/habits', database: db);
+    expect(
+      first.state.read(habitsProvider).requireValue.isDone('h2', 0),
+      isFalse,
+    );
+    await first.key('habit-check-h2');
+    await t.pumpWidget(const SizedBox());
+    final second = await LabApp.open(t, '/habits', database: db);
+    expect(
+      second.state.read(habitsProvider).requireValue.isDone('h2', 0),
+      isTrue,
+    );
   });
 
   testWidgets('An empty database shows the empty state', (t) async {

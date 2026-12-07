@@ -102,10 +102,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (ok == true && mounted) {
       ScaffoldMessenger.of(context).clearSnackBars();
       final workouts = ref.read(workoutsRepositoryProvider);
-      ref.read(habitsProvider.notifier).clear();
+      final habits = ref.read(habitsRepositoryProvider);
       _settings.clear();
       context.go('/welcome');
       await workouts.clear();
+      await habits.clear();
     }
   }
 

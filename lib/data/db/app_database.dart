@@ -52,6 +52,10 @@ class HabitRows extends Table {
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
   IntColumn get reminderMinutes => integer().nullable()();
 
+  /// List order, smallest first. A new habit gets the smallest number.
+  /// Added in schema version 2.
+  IntColumn get position => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -140,13 +144,19 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1; // change a table later? raise this and migrate
+  // 1: first release. 2: habit_rows.position (habit list order).
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await _seed();
+    },
+    // A database file made by version 1 keeps its data and gets the new
+    // column. Existing habits get position 0 and keep their id order.
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(habitRows, habitRows.position);
     },
   );
 
@@ -155,7 +165,9 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _seed() async {
     await batch((b) {
       b.insertAll(workoutRows, [for (final w in sampleWorkouts) workoutRow(w)]);
-      b.insertAll(habitRows, [for (final h in sampleHabits) habitRow(h)]);
+      b.insertAll(habitRows, [
+        for (final (i, h) in sampleHabits.indexed) habitRow(h, position: i),
+      ]);
       b.insertAll(habitCompletionRows, [
         for (final key in sampleCompletions)
           HabitCompletionRowsCompanion.insert(
@@ -195,14 +207,16 @@ WorkoutRowsCompanion workoutRow(Workout w) => WorkoutRowsCompanion.insert(
   exercises: w.exercises,
 );
 
-HabitRowsCompanion habitRow(Habit h) => HabitRowsCompanion.insert(
-  id: h.id,
-  name: h.name,
-  weekdays: h.weekdays,
-  since: h.since,
-  archived: Value(h.archived),
-  reminderMinutes: Value(h.reminderMinutes),
-);
+HabitRowsCompanion habitRow(Habit h, {required int position}) =>
+    HabitRowsCompanion.insert(
+      id: h.id,
+      name: h.name,
+      weekdays: h.weekdays,
+      since: h.since,
+      archived: Value(h.archived),
+      reminderMinutes: Value(h.reminderMinutes),
+      position: Value(position),
+    );
 
 SettingsRowsCompanion settingsRow(TrackerSettings s) =>
     SettingsRowsCompanion.insert(

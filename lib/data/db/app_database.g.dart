@@ -644,6 +644,18 @@ class $HabitRowsTable extends HabitRows
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -652,6 +664,7 @@ class $HabitRowsTable extends HabitRows
     since,
     archived,
     reminderMinutes,
+    position,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -701,6 +714,12 @@ class $HabitRowsTable extends HabitRows
         ),
       );
     }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
     return context;
   }
 
@@ -736,6 +755,10 @@ class $HabitRowsTable extends HabitRows
         DriftSqlType.int,
         data['${effectivePrefix}reminder_minutes'],
       ),
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
     );
   }
 
@@ -757,6 +780,10 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
   final DateTime since;
   final bool archived;
   final int? reminderMinutes;
+
+  /// List order, smallest first. A new habit gets the smallest number.
+  /// Added in schema version 2.
+  final int position;
   const HabitRow({
     required this.id,
     required this.name,
@@ -764,6 +791,7 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
     required this.since,
     required this.archived,
     this.reminderMinutes,
+    required this.position,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -780,6 +808,7 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
     if (!nullToAbsent || reminderMinutes != null) {
       map['reminder_minutes'] = Variable<int>(reminderMinutes);
     }
+    map['position'] = Variable<int>(position);
     return map;
   }
 
@@ -793,6 +822,7 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
       reminderMinutes: reminderMinutes == null && nullToAbsent
           ? const Value.absent()
           : Value(reminderMinutes),
+      position: Value(position),
     );
   }
 
@@ -808,6 +838,7 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
       since: serializer.fromJson<DateTime>(json['since']),
       archived: serializer.fromJson<bool>(json['archived']),
       reminderMinutes: serializer.fromJson<int?>(json['reminderMinutes']),
+      position: serializer.fromJson<int>(json['position']),
     );
   }
   @override
@@ -820,6 +851,7 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
       'since': serializer.toJson<DateTime>(since),
       'archived': serializer.toJson<bool>(archived),
       'reminderMinutes': serializer.toJson<int?>(reminderMinutes),
+      'position': serializer.toJson<int>(position),
     };
   }
 
@@ -830,6 +862,7 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
     DateTime? since,
     bool? archived,
     Value<int?> reminderMinutes = const Value.absent(),
+    int? position,
   }) => HabitRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -839,6 +872,7 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
     reminderMinutes: reminderMinutes.present
         ? reminderMinutes.value
         : this.reminderMinutes,
+    position: position ?? this.position,
   );
   HabitRow copyWithCompanion(HabitRowsCompanion data) {
     return HabitRow(
@@ -850,6 +884,7 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
       reminderMinutes: data.reminderMinutes.present
           ? data.reminderMinutes.value
           : this.reminderMinutes,
+      position: data.position.present ? data.position.value : this.position,
     );
   }
 
@@ -861,14 +896,22 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
           ..write('weekdays: $weekdays, ')
           ..write('since: $since, ')
           ..write('archived: $archived, ')
-          ..write('reminderMinutes: $reminderMinutes')
+          ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('position: $position')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, weekdays, since, archived, reminderMinutes);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    weekdays,
+    since,
+    archived,
+    reminderMinutes,
+    position,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -878,7 +921,8 @@ class HabitRow extends DataClass implements Insertable<HabitRow> {
           other.weekdays == this.weekdays &&
           other.since == this.since &&
           other.archived == this.archived &&
-          other.reminderMinutes == this.reminderMinutes);
+          other.reminderMinutes == this.reminderMinutes &&
+          other.position == this.position);
 }
 
 class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
@@ -888,6 +932,7 @@ class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
   final Value<DateTime> since;
   final Value<bool> archived;
   final Value<int?> reminderMinutes;
+  final Value<int> position;
   final Value<int> rowid;
   const HabitRowsCompanion({
     this.id = const Value.absent(),
@@ -896,6 +941,7 @@ class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
     this.since = const Value.absent(),
     this.archived = const Value.absent(),
     this.reminderMinutes = const Value.absent(),
+    this.position = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   HabitRowsCompanion.insert({
@@ -905,6 +951,7 @@ class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
     required DateTime since,
     this.archived = const Value.absent(),
     this.reminderMinutes = const Value.absent(),
+    this.position = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -917,6 +964,7 @@ class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
     Expression<DateTime>? since,
     Expression<bool>? archived,
     Expression<int>? reminderMinutes,
+    Expression<int>? position,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -926,6 +974,7 @@ class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
       if (since != null) 'since': since,
       if (archived != null) 'archived': archived,
       if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
+      if (position != null) 'position': position,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -937,6 +986,7 @@ class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
     Value<DateTime>? since,
     Value<bool>? archived,
     Value<int?>? reminderMinutes,
+    Value<int>? position,
     Value<int>? rowid,
   }) {
     return HabitRowsCompanion(
@@ -946,6 +996,7 @@ class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
       since: since ?? this.since,
       archived: archived ?? this.archived,
       reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+      position: position ?? this.position,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -973,6 +1024,9 @@ class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
     if (reminderMinutes.present) {
       map['reminder_minutes'] = Variable<int>(reminderMinutes.value);
     }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -988,6 +1042,7 @@ class HabitRowsCompanion extends UpdateCompanion<HabitRow> {
           ..write('since: $since, ')
           ..write('archived: $archived, ')
           ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('position: $position, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2160,6 +2215,7 @@ typedef $$HabitRowsTableCreateCompanionBuilder =
       required DateTime since,
       Value<bool> archived,
       Value<int?> reminderMinutes,
+      Value<int> position,
       Value<int> rowid,
     });
 typedef $$HabitRowsTableUpdateCompanionBuilder =
@@ -2170,6 +2226,7 @@ typedef $$HabitRowsTableUpdateCompanionBuilder =
       Value<DateTime> since,
       Value<bool> archived,
       Value<int?> reminderMinutes,
+      Value<int> position,
       Value<int> rowid,
     });
 
@@ -2212,6 +2269,11 @@ class $$HabitRowsTableFilterComposer
     column: $table.reminderMinutes,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$HabitRowsTableOrderingComposer
@@ -2252,6 +2314,11 @@ class $$HabitRowsTableOrderingComposer
     column: $table.reminderMinutes,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$HabitRowsTableAnnotationComposer
@@ -2282,6 +2349,9 @@ class $$HabitRowsTableAnnotationComposer
     column: $table.reminderMinutes,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
 }
 
 class $$HabitRowsTableTableManager
@@ -2318,6 +2388,7 @@ class $$HabitRowsTableTableManager
                 Value<DateTime> since = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
                 Value<int?> reminderMinutes = const Value.absent(),
+                Value<int> position = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabitRowsCompanion(
                 id: id,
@@ -2326,6 +2397,7 @@ class $$HabitRowsTableTableManager
                 since: since,
                 archived: archived,
                 reminderMinutes: reminderMinutes,
+                position: position,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2336,6 +2408,7 @@ class $$HabitRowsTableTableManager
                 required DateTime since,
                 Value<bool> archived = const Value.absent(),
                 Value<int?> reminderMinutes = const Value.absent(),
+                Value<int> position = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabitRowsCompanion.insert(
                 id: id,
@@ -2344,6 +2417,7 @@ class $$HabitRowsTableTableManager
                 since: since,
                 archived: archived,
                 reminderMinutes: reminderMinutes,
+                position: position,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

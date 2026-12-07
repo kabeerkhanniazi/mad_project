@@ -30,7 +30,7 @@ final monthSummaryProvider = Provider<PeriodSummary>(
 
 PeriodSummary _summarise(Ref ref, int oldest, int newest) {
   final settings = ref.watch(settingsProvider);
-  final habits = ref.watch(habitsProvider);
+  final habits = ref.watch(habitsProvider).valueOrNull ?? emptyHabitLog;
   // While the database is still loading, the totals count no workouts.
   final workouts =
       (ref.watch(workoutsProvider).valueOrNull ?? const <Workout>[]).where(

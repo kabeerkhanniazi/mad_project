@@ -23,7 +23,7 @@ class HomeScreen extends ConsumerWidget {
     final workouts = ref.watch(workoutsProvider); // AsyncValue<List<Workout>>
     final week = ref.watch(weekSummaryProvider(0));
     final settings = ref.watch(settingsProvider);
-    final habits = ref.watch(habitsProvider);
+    final habits = ref.watch(habitsProvider).valueOrNull ?? emptyHabitLog;
     final due = habits.habits.where((h) => habits.due(h, 0));
     final done = due.where((h) => habits.isDone(h.id, 0)).length;
     final steps = settings.stepsOnDay(0);
