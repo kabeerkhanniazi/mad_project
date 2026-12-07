@@ -1,47 +1,23 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'db/app_database.dart';
+import 'db/drift_settings_repository.dart';
 import 'sample_data.dart';
+import 'settings_repository.dart';
 
-final settingsProvider = NotifierProvider<SettingsNotifier, TrackerSettings>(
-  SettingsNotifier.new,
+// THE ONE LINE you change when the data source changes:
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => DriftSettingsRepository(ref.watch(databaseProvider)),
 );
 
-class SettingsNotifier extends Notifier<TrackerSettings> {
-  @override
-  TrackerSettings build() => sampleProfile;
+/// The stored settings as loading, error or data (an AsyncValue).
+final settingsStreamProvider = StreamProvider<TrackerSettings>(
+  (ref) => ref.watch(settingsRepositoryProvider).watch(),
+);
 
-  void update({
-    String? name,
-    String? email,
-    int? stepGoal,
-    int? weeklyTarget,
-    bool? reminder,
-    int? reminderMinutes,
-    bool? tracking,
-    ThemeMode? theme,
-  }) {
-    state = TrackerSettings(
-      name: name ?? state.name,
-      email: email ?? state.email,
-      stepGoal: stepGoal ?? state.stepGoal,
-      weeklyWorkoutTarget: weeklyTarget ?? state.weeklyWorkoutTarget,
-      dailyReminder: reminder ?? state.dailyReminder,
-      reminderMinutes: reminderMinutes ?? state.reminderMinutes,
-      tracking: tracking ?? state.tracking,
-      theme: theme ?? state.theme,
-      hasSampleSteps: state.hasSampleSteps,
-    );
-  }
-
-  void clear() => state = const TrackerSettings(
-    name: '',
-    email: '',
-    stepGoal: 8000,
-    weeklyWorkoutTarget: 3,
-    dailyReminder: false,
-    reminderMinutes: 1140,
-    tracking: false,
-    hasSampleSteps: false,
-  );
-}
+/// The current settings as a plain value, for screens that only need to
+/// show a number or a name. Until the single row has loaded (a few
+/// milliseconds) it gives the neutral [clearedSettings].
+final settingsProvider = Provider<TrackerSettings>(
+  (ref) => ref.watch(settingsStreamProvider).valueOrNull ?? clearedSettings,
+);

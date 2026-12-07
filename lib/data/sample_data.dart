@@ -43,6 +43,18 @@ const sampleProfile = TrackerSettings(
   reminderMinutes: 19 * 60,
 );
 
+/// The profile after "Clear demo data", and while the database loads.
+const clearedSettings = TrackerSettings(
+  name: '',
+  email: '',
+  stepGoal: 8000,
+  weeklyWorkoutTarget: 3,
+  dailyReminder: false,
+  reminderMinutes: 1140,
+  tracking: false,
+  hasSampleSteps: false,
+);
+
 const disclaimer =
     'For fitness tracking and motivation only. '
     'This app does not provide medical advice.';

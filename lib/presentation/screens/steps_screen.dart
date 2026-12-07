@@ -39,7 +39,19 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
     super.dispose();
   }
 
-  void _saveGoal() {
+  /// Settings writes from this screen; a failure shows a message.
+  Future<bool> _write(Future<void> write) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await write;
+      return true;
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Could not save: $e')));
+      return false;
+    }
+  }
+
+  Future<void> _saveGoal() async {
     final goal = int.tryParse(_goalText.text);
     if (goal == null || goal < minStepGoal || goal > maxStepGoal) {
       setState(
@@ -52,8 +64,10 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
     setState(() {
       _goalError = null;
     });
-    ref.read(settingsProvider.notifier).update(stepGoal: goal);
-    showSnack(context, 'Daily goal saved');
+    final repo = ref.read(settingsRepositoryProvider);
+    if (await _write(repo.update(stepGoal: goal)) && mounted) {
+      showSnack(context, 'Daily goal saved');
+    }
   }
 
   @override
@@ -134,8 +148,9 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
             const SizedBox(height: Gap.s),
             SecondaryButton(
               label: 'Turn off step tracking',
-              onPressed: () =>
-                  ref.read(settingsProvider.notifier).update(tracking: false),
+              onPressed: () => _write(
+                ref.read(settingsRepositoryProvider).update(tracking: false),
+              ),
             ),
           ] else ...[
             const AppCard(
@@ -148,8 +163,9 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
             PrimaryButton(
               key: const Key('enable-steps'),
               label: 'Enable step tracking',
-              onPressed: () =>
-                  ref.read(settingsProvider.notifier).update(tracking: true),
+              onPressed: () => _write(
+                ref.read(settingsRepositoryProvider).update(tracking: true),
+              ),
             ),
             TextButton(
               onPressed: () => backOr(context, '/home'),

@@ -42,7 +42,7 @@ void main() {
     ) async {
       final a = await LabApp.open(t, '/', width: width.toDouble(), height: 800);
       for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-        a.state.read(settingsProvider.notifier).update(theme: mode);
+        await a.state.read(settingsRepositoryProvider).update(theme: mode);
         for (final path in routes) {
           await a.go(path);
           expect(t.takeException(), isNull, reason: '$path ($width, $mode)');

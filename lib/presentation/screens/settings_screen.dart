@@ -8,9 +8,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/format.dart';
 import '../../app/spacing.dart';
-import '../../data/habits.dart';
 import '../../data/settings.dart';
-import '../../data/workouts.dart';
+import '../../data/settings_repository.dart';
 import '../widgets/app_card.dart';
 import '../widgets/disclaimer_text.dart';
 import '../widgets/screen_body.dart';
@@ -25,14 +24,26 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  SettingsNotifier get _settings => ref.read(settingsProvider.notifier);
+  SettingsRepository get _settings => ref.read(settingsRepositoryProvider);
+
+  /// Waits for a settings write; a failure shows a message instead of
+  /// silently losing the change. The stream redraws the screen on success.
+  Future<void> _save(Future<void> write) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await write;
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Could not save: $e')));
+    }
+  }
+
   Future<void> _editName() async {
     final name = await showDialog<String>(
       context: context,
       builder: (context) =>
           _NameDialog(initial: ref.read(settingsProvider).name),
     );
-    if (name != null && mounted) _settings.update(name: name);
+    if (name != null && mounted) _save(_settings.update(name: name));
   }
 
   Future<void> _pickTarget() async {
@@ -52,7 +63,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
-    if (target != null && mounted) _settings.update(weeklyTarget: target);
+    if (target != null && mounted) {
+      _save(_settings.update(weeklyTarget: target));
+    }
   }
 
   Future<void> _pickTime() async {
@@ -64,7 +77,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
     if (time != null && mounted) {
-      _settings.update(reminderMinutes: time.hour * 60 + time.minute);
+      _save(_settings.update(reminderMinutes: time.hour * 60 + time.minute));
     }
   }
 
@@ -85,7 +98,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
-    if (mode != null && mounted) _settings.update(theme: mode);
+    if (mode != null && mounted) _save(_settings.update(theme: mode));
   }
 
   static String _themeLabel(ThemeMode m) => switch (m) {
@@ -101,12 +114,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     if (ok == true && mounted) {
       ScaffoldMessenger.of(context).clearSnackBars();
-      final workouts = ref.read(workoutsRepositoryProvider);
-      final habits = ref.read(habitsRepositoryProvider);
-      _settings.clear();
-      context.go('/welcome');
-      await workouts.clear();
-      await habits.clear();
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        // Every table in one transaction: all of it is cleared, or none.
+        await _settings.clearAllData();
+      } catch (e) {
+        messenger.showSnackBar(SnackBar(content: Text('Could not clear: $e')));
+        return;
+      }
+      if (mounted) context.go('/welcome');
     }
   }
 
@@ -179,7 +195,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     'Show the reminder time for this session',
                   ),
                   value: settings.dailyReminder,
-                  onChanged: (v) => _settings.update(reminder: v),
+                  onChanged: (v) => _save(_settings.update(reminder: v)),
                 ),
                 if (settings.dailyReminder)
                   ListTile(

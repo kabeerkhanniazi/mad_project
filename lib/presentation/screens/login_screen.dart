@@ -54,15 +54,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
-    ref
-        .read(settingsProvider.notifier)
-        .update(
-          email: _email.text.trim(),
-          name: _creating ? _name.text.trim() : null,
-        );
-    context.go('/home');
+    // Still a demo login: only the name and email are kept (on the device).
+    // The password is checked and then thrown away, never stored.
+    try {
+      await ref
+          .read(settingsRepositoryProvider)
+          .update(
+            email: _email.text.trim(),
+            name: _creating ? _name.text.trim() : null,
+          );
+    } catch (e) {
+      if (mounted) showSnack(context, 'Could not save: $e');
+      return;
+    }
+    if (mounted) context.go('/home');
   }
 
   Future<void> _forgotPassword() async {
