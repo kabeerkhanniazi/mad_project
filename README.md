@@ -2,31 +2,60 @@
 
 **CS 442 · Mobile Application Development · Fall 2026**
 
-**Lab — Make Your Screens Respond (Events and Layout Polish)**
+**Lab — Connect Your Data (Drift and the wger REST API)**
 
-A Flutter app for logging workouts, keeping daily habits and reviewing progress. This lab uses in-memory records. A fresh launch restores the sample workouts, habits, step readings and settings.
+A Flutter app for logging workouts, keeping daily habits and reviewing progress. Workouts, habits and settings are saved in a Drift database on the device, so they survive a restart. The exercise catalogue comes from the public wger API. The first launch fills the new database with the sample records from the previous lab; after that the data is the user's own.
 
 Team members are Rafia Naeem, Kabeer Khan and Muzaffar.
 
 ## Run the app
 
-Tested with Flutter 3.38.7 and Dart 3.10.7. Open this folder (the one containing `pubspec.yaml`) and run these commands.
+Tested with Flutter 3.50.1 and Dart 3.14.0. Open this folder (the one containing `pubspec.yaml`) and run these commands.
 
 ```sh
 flutter pub get
-flutter run -d chrome
+dart run build_runner build   # only after changing a table in lib/data/db/app_database.dart
 ```
 
-On Windows, `flutter run -d edge` opens Edge. To use an Android phone or emulator, use `flutter devices` and then `flutter run -d DEVICE_ID`. Android, iOS and web runners are included.
+The generated `lib/data/db/app_database.g.dart` is committed, so `build_runner` is only needed after a table changes.
 
-From Welcome, choose **I already have an account**. For the demo, use `runner@example.com` and `runner1`. Create account also works. The app validates input locally. Step readings come from the supplied samples. Reminders are session preferences.
+### Windows desktop
+
+```sh
+flutter run -d windows
+```
+
+Windows needs Visual Studio with **Desktop development with C++**, and **Developer Mode** turned on (`start ms-settings:developers`) because the database plugins use symlinks. The database file is `%APPDATA%\com.example\fitness_habit_tracker\fitness_db.sqlite`.
+
+### Android phone over USB
+
+1. On the phone, open **Settings → About phone** and tap **Build number** seven times to unlock **Developer options**.
+2. In **Developer options**, turn on **USB debugging**. Connect the phone with a USB cable and allow the computer when the phone asks.
+3. On the computer, run `flutter doctor --android-licenses` once, then `flutter devices`. The phone appears in the list with an ID.
+4. Run `flutter run -d DEVICE_ID`.
+
+The app keeps its database in its private storage on the phone. Uninstalling the app deletes it. The catalogue needs an internet connection; the manifest includes the `INTERNET` permission.
+
+### API address and key
+
+The wger catalogue is public and needs no key. The address can be changed at run time, and a key is only sent if one is given. Never type a key into a committed file.
+
+```sh
+flutter run -d windows --dart-define=API_BASE=https://wger.de/api/v2 --dart-define=API_KEY=yourkey
+```
+
+Web is not set up yet (see [Not done yet](#not-done-yet)).
+
+From Welcome, choose **I already have an account**. For the demo, use `runner@example.com` and `runner1`. Create account also works. The login is still a local demo: the app checks the email format and password length, saves only the name and email on the device, and never stores the password. Step readings come from the supplied samples until the pedometer lab. Reminder times are saved preferences; notifications come in a later lab.
 
 ## Quick demonstration
 
 1. On **Home**, tap **Log past workout** and try **Finish and save** with a blank title. Enter **Campus run**, select **Timed activity**, enter **25** minutes, then save. Home shows **Saved** and the new card appears first.
 2. Open **Campus run**. Check its duration, mark it as a favourite and use the pencil to rename it. Open **Workouts**, search for the new name and select **Favourites**.
 3. On the detail screen, cancel a deletion, then confirm it. Tap **Undo** to restore the record. Swiping a workout card to the left offers the same confirmation and undo. Home, History and the current week’s total all read the change.
-4. In **Settings**, change the weekly target or switch to **Dark**. In **Habits**, tick a scheduled habit, then check **Home** and **Progress**. Restarting the app restores the sample session.
+4. In **Settings**, change the weekly target or switch to **Dark**. In **Habits**, tick a scheduled habit, then check **Home** and **Progress**.
+5. Close the app completely and open it again. Campus run (or its new name), the favourite, the tick and the theme are all still there.
+6. Open **Workouts → Browse exercises**. The list loads from wger. Open an exercise, tap **Add to workout**, add reps and save. Turn off Wi-Fi and restart the app: the catalogue shows **Could not load exercises · No connection** with **Retry**, while the saved workout still shows the exercise name. Turn Wi-Fi on and tap **Retry**.
 
 ## Data
 
@@ -52,6 +81,52 @@ From Welcome, choose **I already have an account**. For the demo, use `runner@ex
 | Settings & profile | Name, targets, reminder, theme, tracking, clear all data | Drift (settings, all tables) | Read, Update, Delete |
 | Result | Success, empty and error previews | none | — |
 
+Every row is real data in this lab. Nothing is marked "home".
+
+### How the data flows
+
+```
+Screens ──ref.watch──▶ providers ──▶ repository contracts ──▶ Drift (SQLite file on the device)
+                                                         └─▶ wger REST API (HTTP)
+```
+
+| Data | Contract (what screens see) | Implementation (the only file that knows the source) | Provider |
+|---|---|---|---|
+| Workouts | `lib/data/workouts_repository.dart` | `lib/data/db/drift_workouts_repository.dart` | `workoutsProvider` (`StreamProvider`) |
+| Habits and ticks | `lib/data/habits_repository.dart` | `lib/data/db/drift_habits_repository.dart` | `habitsProvider` (`StreamProvider`) |
+| Settings | `lib/data/settings_repository.dart` | `lib/data/db/drift_settings_repository.dart` | `settingsStreamProvider`, `settingsProvider` |
+| Exercises | `lib/data/exercises_repository.dart` | `lib/data/api/rest_exercises_repository.dart` | `exercisesProvider`, `exerciseProvider` (`FutureProvider`) |
+
+- **Drift tables** (`lib/data/db/app_database.dart`): `workout_rows` (exercises and sets as JSON text), `habit_rows`, `habit_completion_rows` (one row per habit and day) and `settings_rows` (one row). Dates are stored as real calendar dates, so "Today" becomes "Yesterday" by itself. Schema version 2 added `habit_rows.position`; a version 1 file is upgraded in place by a migration.
+- **Drift streams** emit again after every write, so Home, History, Habits and Progress update without a refresh. Undo puts back the same row with its original ID and save time, so it returns to its old position.
+- **wger** is read with `GET /exerciseinfo/?language=2&limit=100` and `GET /exerciseinfo/{id}/`. Only English records are kept, HTML instructions are turned into plain text, and the main picture is shown when there is one. The repository turns failures into plain messages: "No connection", "Request timed out", "Server said N" and "Bad data from the server".
+- **Saved workouts copy the exercise name** when an exercise is added, so history still shows names when wger cannot be reached.
+- **Clear demo data** deletes every workout, habit and tick and resets the profile in one transaction. The samples are only added when the database file is first created, so a cleared app stays empty after a restart.
+
+### Loading, error and empty states
+
+| State | What the user sees | How it was tested |
+|---|---|---|
+| Loading | A progress indicator in the workout list, the habit list, the catalogue and exercise detail | A repository that never answers (picture below) and the first frame in `test/data_states_test.dart` |
+| Empty | "No workouts yet", "No habits yet", "No exercises found" | Clear demo data, and a cleared database in the tests |
+| Error | "Could not load …", the reason, and a **Retry** button | A locked database, and the catalogue with Wi-Fi off. Retry loads the list once the source works again |
+| Write failed | A "Could not save: …" message; the form stays open with the draft | A repository whose save throws |
+
+The pictures are Flutter renders at 360 px made by `flutter test tool/capture_layout_test.dart --plain-name "data states"`.
+
+| Loading | Database error | Catalogue offline | Empty |
+|:---:|:---:|:---:|:---:|
+| <a href="docs/data/home-loading.png"><img src="docs/data/home-loading.png" alt="Home while workouts load" width="200"></a> | <a href="docs/data/home-error.png"><img src="docs/data/home-error.png" alt="Home with a database error and Retry" width="200"></a> | <a href="docs/data/catalogue-error.png"><img src="docs/data/catalogue-error.png" alt="Exercise catalogue with No connection and Retry" width="200"></a> | <a href="docs/data/home-empty.png"><img src="docs/data/home-empty.png" alt="Home with no workouts" width="200"></a> |
+
+### Not done yet
+
+- **Web build.** Drift needs `sqlite3.wasm` and `drift_worker.js` from the Drift GitHub release in `web/`, and wger must allow the browser's requests (CORS). Test on Windows or Android until then.
+- **Real accounts.** Firebase Authentication and password reset replace the demo login in a later lab. Firestore cloud sync of workouts and habits comes with it.
+- **Pedometer.** Step readings are still the supplied samples.
+- **Notifications.** Reminder times are saved but no notification is scheduled yet.
+- **wger paging.** The catalogue shows the first 100 English exercises; a "Load more" button would fetch the next page.
+- **Android check.** The restart test on a phone over USB needs the Android SDK command-line tools and accepted licences on the lab computer.
+
 ## Events
 
 Each row records an interaction exercised by the Flutter tests. A row for a reusable control applies wherever the indicated control appears. System date and time pickers use their standard editing, OK and Cancel controls.
@@ -63,16 +138,16 @@ Each row records an interaction exercised by the Flutter tests. A row for a reus
 | Welcome | Get started | Opens the Create account form. | ✓ |
 | Welcome | I already have an account | Opens Sign in. | ✓ |
 | Account access | Select Sign in or Create account | Shows the fields for that mode. | ✓ |
-| Create account | Type a display name | The trimmed name becomes the session’s display name on submit. | ✓ |
+| Create account | Type a display name | The trimmed name is saved as the display name on submit. | ✓ |
 | Account access | Enter an email | The form checks the email format. | ✓ |
 | Account access | Enter a password | The masked field requires at least six characters. | ✓ |
 | Create account | Confirm the password | A mismatch shows an inline error. | ✓ |
 | Account access | Submit incomplete or invalid input | Shows field errors and keeps the form open. | ✓ |
-| Account access | Submit valid input | Updates the session profile and opens Home. | ✓ |
+| Account access | Submit valid input | Saves the name and email on the device and opens Home. The password is not stored. | ✓ |
 | Sign in | Forgot password? | Opens the demo reset form. | ✓ |
 | Reset form | Enter an email and check the request | An invalid email shows an error. A valid one shows a local acknowledgement. | ✓ |
 | Reset form | Cancel | Returns to Sign in. | ✓ |
-| Four main tabs | Select Home, Workouts, Habits or Progress | Opens that tab and retains the in-memory records. | ✓ |
+| Four main tabs | Select Home, Workouts, Habits or Progress | Opens that tab. The records stay in the database. | ✓ |
 | Four main tabs | Tap the settings icon | Opens Settings & profile. | ✓ |
 | Pushed screens and dialogs | Use the back arrow or dismiss a dialog | Returns to the calling screen or closes the dialog. Unsaved form edits are discarded when leaving the form. | ✓ |
 
@@ -92,7 +167,8 @@ Each row records an interaction exercised by the Flutter tests. A row for a reus
 | Deletion confirmation | Cancel | Keeps the record. A swiped card slides back. | ✓ |
 | Deletion confirmation | Delete | Removes that ID from Home, History and all affected totals. | ✓ |
 | Deletion message | Undo | Restores the same record, ID, position and favourite state. | ✓ |
-| Workouts | Browse exercises (search icon) | Opens the exercise catalogue. | ✓ |
+| Workouts | Browse exercises (search icon) | Opens the exercise catalogue loaded from wger. | ✓ |
+| Home, History, Habits, Catalogue or Exercise detail | Retry after an error | Asks the database or the API again and shows the list when it answers. | ✓ |
 | Workouts | Tap the weekly target | Opens Settings to manage the target. | ✓ |
 | Workouts | Type or clear a workout search | Filters by title without case sensitivity. An unmatched query shows an empty state. | ✓ |
 | Workouts | Toggle Favourites | Applies or clears the favourite filter alongside the search. | ✓ |
@@ -120,7 +196,8 @@ Each row records an interaction exercised by the Flutter tests. A row for a reus
 | Exercise editor | Remove set | Removes that row. A single remaining set can be removed with the exercise. | ✓ |
 | Exercise editor | Remove exercise | Removes the exercise and its sets from the draft. | ✓ |
 | Workout log | Save with invalid fields | Shows field errors and keeps the draft. | ✓ |
-| Workout log | Finish and save | Creates one record, shows **Saved**, and returns to the caller or Home. | ✓ |
+| Workout log | Finish and save | Writes one record to the database, shows **Saved**, and returns to the caller or Home. | ✓ |
+| Workout log | Save fails | Shows **Could not save** with the reason and keeps the draft open. | ✓ |
 | Edit workout | Save changes | Updates the existing ID and retains its favourite flag. | ✓ |
 | Workout log | Tap the close icon | Opens the discard confirmation. | ✓ |
 | Discard confirmation | Cancel or Discard | Cancel retains the draft. Discard leaves the form without saving. | ✓ |
@@ -129,7 +206,7 @@ Each row records an interaction exercised by the Flutter tests. A row for a reus
 | Catalogue | Choose category or Any | Combines or clears the category filter. | ✓ |
 | Catalogue | Tap the list/grid icon | Switches between two views of the same results. | ✓ |
 | Catalogue | Tap an exercise | Opens its own ID-based detail with muscles, equipment and instructions. | ✓ |
-| Exercise detail | View source | Opens the exercise’s source note. Close returns to detail. | ✓ |
+| Exercise detail | View source | Shows the wger link, licence and author. Close returns to detail. | ✓ |
 | Exercise detail | Add to workout | Adds the exercise to the open draft or starts a new live workout when browsing. | ✓ |
 | Missing exercise | Back to exercises | Returns to the catalogue. | ✓ |
 | Catalogue in selection mode | Add a manual exercise | Opens a name field, initially filled with the search text. | ✓ |
@@ -156,8 +233,8 @@ Each row records an interaction exercised by the Flutter tests. A row for a reus
 | Habit editor | Archive habit | Opens a confirmation. Cancel keeps it. Archive removes it from today while keeping past completions. | ✓ |
 | Missing habit | Back to habits | Returns to the list. | ✓ |
 | Steps & goal | Enter and save a daily goal | Enforces 1,000–100,000 and updates Home, Settings and the chart target. | ✓ |
-| Steps & goal | Turn off step tracking | Hides today’s sample reading and offers the tracking-off view. | ✓ |
-| Steps & goal | Enable step tracking | Enables sample readings for this session. | ✓ |
+| Steps & goal | Turn off step tracking | Saves the choice, hides today’s sample reading and offers the tracking-off view. | ✓ |
+| Steps & goal | Enable step tracking | Saves the choice and shows the sample readings. | ✓ |
 | Steps & goal | Continue without tracking | Returns to the previous screen with tracking off. | ✓ |
 | Progress | Select This week or This month | Recomputes the chart and activity totals for the selected period. | ✓ |
 | Progress | Tap the workout total | Opens workout history. | ✓ |
@@ -176,7 +253,7 @@ Each row records an interaction exercised by the Flutter tests. A row for a reus
 | Settings | Tap Weekly workout target and choose 1–7 sessions | Updates the Home target, History and weekly summary. | ✓ |
 | Settings | Tap Daily step goal | Opens the shared goal editor. | ✓ |
 | Settings | Toggle Daily reminder | Shows or hides the time control and the reminder on Home. | ✓ |
-| Settings | Choose a reminder time | Changes the displayed session reminder. | ✓ |
+| Settings | Choose a reminder time | Saves the reminder time shown on Home. | ✓ |
 | Settings | Choose a theme | Applies Light, Dark or the phone’s theme across all routes. | ✓ |
 | Settings | Tap Step tracking | Opens the current tracking state. | ✓ |
 | Settings | Tap Success screen | Opens the success preview. | ✓ |
@@ -184,8 +261,8 @@ Each row records an interaction exercised by the Flutter tests. A row for a reus
 | Settings | Tap Error screen | Opens the error preview. | ✓ |
 | Any result preview | Back to Home | Returns to the dashboard. | ✓ |
 | Settings | Sign out | Returns to Welcome. | ✓ |
-| Settings | Clear demo data | Asks for confirmation. Cancel keeps the session. | ✓ |
-| Clear demo data dialog | Type DELETE and confirm | Wrong text shows an error. Exact confirmation clears this session’s records and returns to Welcome. | ✓ |
+| Settings | Clear demo data | Asks for confirmation. Cancel keeps the data. | ✓ |
+| Clear demo data dialog | Type DELETE and confirm | Wrong text shows an error. Exact confirmation deletes every stored workout, habit and tick, resets the profile in one transaction, and returns to Welcome. | ✓ |
 
 ## Layout
 
@@ -215,7 +292,7 @@ The layout tests visit all 15 screen types in Light and Dark, scroll the content
 
 ### Before and after
 
-Each image is an actual Flutter render at the labelled logical width and 800 px height. The before build uses the supplied Home and History screen code with the missing shared widgets restored. The capture uses Roboto, Material icons and a device pixel ratio of 1. Click an image for full size.
+These pictures are from the previous lab (Events and Layout) and are kept as its record. Each image is an actual Flutter render at the labelled logical width and 800 px height. The before build uses the supplied Home and History screen code with the missing shared widgets restored. The capture uses Roboto, Material icons and a device pixel ratio of 1. Click an image for full size.
 
 #### Home dashboard
 
@@ -235,36 +312,43 @@ Each image is an actual Flutter render at the labelled logical width and 800 px 
 
 ## How the events work
 
-- `lib/data/workouts.dart` owns the workout list. A Riverpod `NotifierProvider` supplies it to Home, History and Detail. Save, edit, favourite, remove and restore each publish a new list.
-- `lib/app/router.dart` passes the selected ID to `/workouts/:id`. Both duplicate titles and renamed records keep distinct identities. Delete leaves Detail before removing the record. Undo restores the saved object and its list position.
-- `lib/data/habits.dart` stores schedules and per-day completion keys. `lib/data/settings.dart` holds profile, targets, tracking, reminders and theme. `lib/data/summaries.dart` derives the totals from those sources.
-- `lib/data/sample_data.dart` supplies the initial records. Workouts and habits reset when a fresh provider scope starts. The one-second first-load exercise runs once per session and is shared by Home and History.
+- Screens read with `ref.watch(...)` in `build()` and write with `await ref.read(xRepositoryProvider).method(...)` in event handlers. The in-memory Notifiers from the last lab are gone; only the inside of the write changed.
+- `lib/data/workouts.dart`, `habits.dart` and `settings.dart` each hold **the one line** that picks the data source (`DriftXRepository`). Changing to Firestore later means a new repository class and a change on that line.
+- Writes are wrapped in `try`/`catch`. A failure shows a message and keeps the form open; success shows the usual feedback and leaves the form after a `mounted` check.
+- `lib/app/router.dart` passes the selected ID to `/workouts/:id` and `/exercises/:id`. Detail finds the record by ID in the loaded list (workouts) or asks the API (exercises). A missing ID shows "not found" instead of crashing. Delete leaves Detail before removing the row.
+- `lib/data/summaries.dart` derives the weekly and monthly totals from the three Drift streams, so they update after every write.
+- `lib/data/sample_data.dart` holds the models and the records used once to fill a new database, plus the 20 sample exercises that the tests use as an offline catalogue.
 
 ## Verification
 
 ```sh
 flutter analyze
-flutter test
-flutter test tool/capture_layout_test.dart
-flutter build web --release
+flutter test                                   # offline: in-memory database, fake catalogue
+flutter test tool/wger_live_test.dart          # needs the internet: the real wger server
+flutter test tool/capture_layout_test.dart     # README pictures
+flutter build windows --release
 ```
 
-All 13 widget tests passed with Flutter 3.38.7. The analyzer reported no issues and the release web build succeeded. In Chrome, Home and History showed one, two and three card columns at the specified widths. Reloading cleared a favourite, and opening `/workouts/w2` directly showed Evening run.
+With Flutter 3.50.1 the analyzer reported no issues, all 42 tests passed, the live wger check returned 100 English exercises (50 with pictures), and the Windows release build succeeded.
 
-The interaction tests cover valid and invalid submissions, ID routing, cross-screen updates, both deletion paths, undo, missing records, search, habit scheduling, theme changes and a fresh launch. The layout tests also assert the number of workout cards per row at each target width.
+- **Repository tests** (`test/drift_repository_test.dart`, `test/drift_habits_test.dart`) run each Drift repository on `AppDatabase.forTesting(NativeDatabase.memory())`: the seed, add, edit, favourite, delete, undo position, ticks by date, archive, clear, and the upgrade of a version 1 database file.
+- **API tests** (`test/rest_exercises_test.dart`) use `MockClient` for a 200 reply, a 500, no connection, broken JSON, and detail by ID including 404.
+- **State tests** (`test/data_states_test.dart`) cover loading, a read error with Retry, a failed save, the empty list, the catalogue offline with Retry, and **restarts**: a saved workout, a habit tick, the Dark theme and Clear demo data are all still in effect when the app is opened again on the same database.
+- **The interaction and layout tests** from the last lab still pass against the database.
 
-The Gold-level features include editing, favourites, confirmed swipe deletion, undo, a working Settings switch, responsive grids, Dark mode, Hero transitions and the first-load indicator.
+The Gold-level items for this lab are: every screen in the Data Map uses real data, a second source (wger), search and filters on the real data, and repository tests for both sources.
 
-The companion `lab-events.bundle` in the submission ZIP contains the Git history, including the `layout-before` tag and the final `lab-events` commit. To open that history in a separate folder, run `git clone lab-events.bundle fitness-history` from the extracted ZIP’s top level.
+The Git history on GitHub shows the commits made during the lab, ending with `lab-data`.
 
-## Capstone integrations planned for later labs
+## Capstone integrations
 
-| Area | Planned integration |
-|---|---|
-| Account access | Firebase Authentication and password reset |
-| Workout and habit records | Local database and cloud storage |
-| Exercise catalogue and detail | wger REST API |
-| Steps and daily goals | Activity permission and device pedometer |
-| Reminders | Scheduled notifications using the saved preferences |
+| Area | Integration | Status |
+|---|---|---|
+| Workout and habit records, settings | Local database (Drift) | Done in this lab |
+| Exercise catalogue and detail | wger REST API | Done in this lab |
+| Account access | Firebase Authentication and password reset | Later lab |
+| Workout and habit records | Cloud storage and sync (Firestore) | Later lab |
+| Steps and daily goals | Activity permission and device pedometer | Later lab |
+| Reminders | Scheduled notifications using the saved preferences | Later lab |
 
 For general fitness and habit tracking only. The app does not provide medical advice.
