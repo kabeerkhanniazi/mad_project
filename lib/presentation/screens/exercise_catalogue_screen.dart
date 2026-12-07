@@ -1,11 +1,13 @@
 /// S05 Exercise catalogue (template: SEARCH, a TextField on top then a LIST).
-/// Searches the sample exercises; the wger REST API replaces them later.
+/// The exercises come from the wger REST API (Path C) through a repository.
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/spacing.dart';
+import '../../data/exercises.dart';
 import '../../data/sample_data.dart';
 import '../widgets/app_card.dart';
 import '../widgets/image_placeholder.dart';
@@ -13,25 +15,26 @@ import '../widgets/screen_body.dart';
 import '../widgets/section_title.dart';
 import '../widgets/status_view.dart';
 
-class ExerciseCatalogueScreen extends StatefulWidget {
+class ExerciseCatalogueScreen extends ConsumerStatefulWidget {
   const ExerciseCatalogueScreen({super.key, this.picking = false});
 
   /// True when the workout log opened this screen to get an exercise back.
   final bool picking;
 
   @override
-  State<ExerciseCatalogueScreen> createState() =>
+  ConsumerState<ExerciseCatalogueScreen> createState() =>
       _ExerciseCatalogueScreenState();
 }
 
-class _ExerciseCatalogueScreenState extends State<ExerciseCatalogueScreen> {
+class _ExerciseCatalogueScreenState
+    extends ConsumerState<ExerciseCatalogueScreen> {
   var _search = '';
   String? _equipment;
   String? _category;
   bool? _gridOverride;
 
-  List<Exercise> get _results => [
-    for (final e in sampleExercises)
+  List<Exercise> _filter(List<Exercise> all) => [
+    for (final e in all)
       if (e.name.toLowerCase().contains(_search.trim().toLowerCase()) &&
           (_equipment == null || e.equipment.contains(_equipment)) &&
           (_category == null || e.category == _category))
@@ -45,7 +48,10 @@ class _ExerciseCatalogueScreenState extends State<ExerciseCatalogueScreen> {
     if (widget.picking) {
       context.pop(added); // back to the workout log, with the exercise
     } else {
-      context.pushReplacement('/workouts/log?mode=live&add=${added.id}');
+      context.pushReplacement(
+        '/workouts/log?mode=live&add=${added.id}'
+        '&name=${Uri.encodeQueryComponent(added.name)}',
+      );
     }
   }
 
@@ -70,7 +76,12 @@ class _ExerciseCatalogueScreenState extends State<ExerciseCatalogueScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final results = _results;
+    final async = ref.watch(exercisesProvider); // loading, error or data
+    final all = async.valueOrNull ?? const <Exercise>[];
+    final results = _filter(all);
+    // The filter menus offer what the server actually returned.
+    final equipment = {for (final e in all) ...e.equipment}.toList()..sort();
+    final categories = {for (final e in all) e.category}.toList()..sort();
     final width = MediaQuery.sizeOf(context).width;
     final grid = _gridOverride ?? width >= 600;
     return AppPage(
@@ -95,7 +106,7 @@ class _ExerciseCatalogueScreenState extends State<ExerciseCatalogueScreen> {
               Expanded(
                 child: _FilterMenu(
                   label: 'Equipment',
-                  options: exerciseEquipment,
+                  options: equipment,
                   selected: _equipment,
                   onSelected: (v) => setState(() => _equipment = v),
                 ),
@@ -104,7 +115,7 @@ class _ExerciseCatalogueScreenState extends State<ExerciseCatalogueScreen> {
               Expanded(
                 child: _FilterMenu(
                   label: 'Category',
-                  options: exerciseCategories,
+                  options: categories,
                   selected: _category,
                   onSelected: (v) => setState(() => _category = v),
                 ),
@@ -120,7 +131,15 @@ class _ExerciseCatalogueScreenState extends State<ExerciseCatalogueScreen> {
               onPressed: () => setState(() => _gridOverride = !grid),
             ),
           ),
-          if (results.isEmpty)
+          if (async.hasError)
+            LoadErrorView(
+              what: 'exercises',
+              error: async.error!,
+              onRetry: () => ref.invalidate(exercisesProvider),
+            )
+          else if (!async.hasValue)
+            const LoadingView(label: 'Loading exercises')
+          else if (results.isEmpty)
             const StatusView(
               icon: Icons.search_off,
               title: 'No exercises found',
@@ -163,7 +182,7 @@ class _ExerciseCatalogueScreenState extends State<ExerciseCatalogueScreen> {
             ),
           const SizedBox(height: Gap.s),
           Text(
-            'Exercises from the built-in lab catalogue.',
+            'Exercises from wger.de, the open exercise database.',
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -198,6 +217,7 @@ class _ExerciseTile extends StatelessWidget {
                   tag: 'exercise-${exercise.id}',
                   child: ImagePlaceholder(
                     icon: exercise.icon,
+                    imageUrl: exercise.imageUrl,
                     aspectRatio: null,
                   ),
                 ),

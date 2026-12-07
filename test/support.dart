@@ -8,10 +8,35 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:fitness_habit_tracker/app/router.dart';
 import 'package:fitness_habit_tracker/data/db/app_database.dart';
+import 'package:fitness_habit_tracker/data/exercises.dart';
+import 'package:fitness_habit_tracker/data/exercises_repository.dart';
+import 'package:fitness_habit_tracker/data/sample_data.dart';
 import 'package:fitness_habit_tracker/main.dart';
 
 // Tests read provider values with .requireValue (an AsyncValue extension).
 export 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncValueX;
+
+/// The catalogue without a network: the 20 sample exercises, in name order.
+/// Set [error] to make every call fail like a broken connection.
+class FakeExercisesRepository implements ExercisesRepository {
+  FakeExercisesRepository({this.error});
+  ApiException? error;
+  int calls = 0;
+
+  @override
+  Future<List<Exercise>> fetchAll() async {
+    calls++;
+    if (error != null) throw error!;
+    return [...sampleExercises]..sort((a, b) => a.name.compareTo(b.name));
+  }
+
+  @override
+  Future<Exercise?> fetchById(String id) async {
+    calls++;
+    if (error != null) throw error!;
+    return exerciseById(id);
+  }
+}
 
 /// A fresh database in memory: nothing is written to disk.
 AppDatabase memoryDb() => AppDatabase.forTesting(
@@ -61,7 +86,14 @@ class LabApp {
     final db = database ?? memoryDb();
     if (database == null) addTearDown(db.close);
     final container = ProviderContainer(
-      overrides: [databaseProvider.overrideWithValue(db), ...overrides],
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        // No real network in tests; a test can pass its own fake instead.
+        exercisesRepositoryProvider.overrideWithValue(
+          FakeExercisesRepository(),
+        ),
+        ...overrides,
+      ],
     );
     final router = createRouter(initial: path);
     await tester.pumpWidget(

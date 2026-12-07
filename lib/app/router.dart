@@ -77,13 +77,14 @@ GoRouter createRouter({String initial = '/'}) => GoRouter(
     // Screens opened on top of the tabs.
     GoRoute(
       // ?mode=live | past for a new workout, ?id=w1 to edit a saved one,
-      // ?add=e7 to start with that exercise.
+      // ?add=73&name=Bench+press to start with that wger exercise.
       path: '/workouts/log',
       builder: (c, s) => WorkoutLogScreen(
         key: ValueKey(s.uri.toString()),
         mode: s.uri.queryParameters['mode'],
         workoutId: s.uri.queryParameters['id'],
         addExerciseId: s.uri.queryParameters['add'],
+        addExerciseName: s.uri.queryParameters['name'],
       ),
     ),
     GoRoute(

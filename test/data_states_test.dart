@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fitness_habit_tracker/data/exercises.dart';
+import 'package:fitness_habit_tracker/data/exercises_repository.dart';
 import 'package:fitness_habit_tracker/data/habits.dart';
 import 'package:fitness_habit_tracker/data/sample_data.dart';
 import 'package:fitness_habit_tracker/data/settings.dart';
@@ -148,6 +150,55 @@ void main() {
     expect(second.state.read(habitsProvider).requireValue.habits, isEmpty);
     expect(second.state.read(settingsProvider).name, '');
     expect(await db.select(db.habitCompletionRows).get(), isEmpty);
+  });
+
+  testWidgets('Catalogue offline: message, Retry, and manual exercises', (
+    t,
+  ) async {
+    final api = FakeExercisesRepository(error: ApiException('No connection'));
+    final a = await LabApp.open(
+      t,
+      '/exercises?pick=true',
+      overrides: [exercisesRepositoryProvider.overrideWithValue(api)],
+    );
+    expect(find.text('Could not load exercises'), findsOneWidget);
+    expect(find.text('No connection'), findsOneWidget);
+    // Picking for a workout still works without the network.
+    expect(find.byKey(const Key('manual-exercise')), findsOneWidget);
+    api.error = null; // the network is back
+    await a.textTap('Retry');
+    expect(find.text('Could not load exercises'), findsNothing);
+    expect(find.text('Bench press'), findsOneWidget);
+  });
+
+  testWidgets('A wger exercise added to a workout keeps its name', (t) async {
+    final db = memoryDb();
+    addTearDown(db.close);
+    final a = await LabApp.open(
+      t,
+      '/workouts/log?mode=past&add=73&name=Kettlebell%20swing',
+      database: db,
+    );
+    expect(find.text('Kettlebell swing'), findsOneWidget);
+    await a.type(a.field('Workout title'), 'Swings');
+    await a.type(a.field('Reps'), '15');
+    await a.key('save-workout');
+    // Relaunch with the API down: the saved name still shows.
+    await t.pumpWidget(const SizedBox());
+    final b = await LabApp.open(
+      t,
+      '/home',
+      database: db,
+      overrides: [
+        exercisesRepositoryProvider.overrideWithValue(
+          FakeExercisesRepository(error: ApiException('No connection')),
+        ),
+      ],
+    );
+    final saved = b.state.read(workoutsProvider).requireValue.first;
+    expect(saved.exercises.single.exerciseId, '73');
+    await b.textTap('Swings');
+    expect(find.text('Kettlebell swing'), findsOneWidget);
   });
 
   testWidgets('An empty database shows the empty state', (t) async {

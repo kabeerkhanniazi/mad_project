@@ -51,8 +51,9 @@ class WorkoutLogScreen extends ConsumerStatefulWidget {
     this.mode,
     this.workoutId,
     this.addExerciseId,
+    this.addExerciseName,
   });
-  final String? mode, workoutId, addExerciseId;
+  final String? mode, workoutId, addExerciseId, addExerciseName;
   @override
   ConsumerState<WorkoutLogScreen> createState() => _WorkoutLogScreenState();
 }
@@ -96,8 +97,12 @@ class _WorkoutLogScreenState extends ConsumerState<WorkoutLogScreen> {
         _exercises.addAll(w.exercises.map(_ExerciseDraft.from));
       }
     }
-    final added = exerciseById(widget.addExerciseId ?? '');
-    if (added != null) _append(added);
+    // Started from an exercise: the route carries its id and name, so the
+    // log does not need to ask the API again.
+    final addId = widget.addExerciseId, addName = widget.addExerciseName;
+    if (addId != null && addName != null && addName.trim().isNotEmpty) {
+      _exercises.add(_ExerciseDraft(addId, addName.trim(), [_SetDraft()]));
+    }
     if (_mode == LogMode.live) _clock.start();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted && _clock.isRunning) {

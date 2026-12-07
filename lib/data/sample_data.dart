@@ -69,6 +69,8 @@ class Exercise {
     required this.equipment,
     required this.muscles,
     required this.description,
+    this.imageUrl,
+    this.source = 'A built-in example for the CS 442 lab.',
   });
 
   final String id;
@@ -78,7 +80,14 @@ class Exercise {
   final List<String> muscles;
   final String description;
 
-  String get subtitle => '$category | ${equipment.join(', ')}';
+  /// A picture from the API, or null to show the category icon instead.
+  final String? imageUrl;
+
+  /// Where the record comes from, shown by "View source".
+  final String source;
+
+  String get subtitle =>
+      equipment.isEmpty ? category : '$category | ${equipment.join(', ')}';
 
   IconData get icon => categoryIcons[category] ?? Icons.fitness_center;
 }
@@ -112,6 +121,7 @@ const categoryIcons = <String, IconData>{
   'Arms': Icons.sports_gymnastics,
   'Abs': Icons.self_improvement,
   'Cardio': Icons.directions_run,
+  'Calves': Icons.directions_walk,
 };
 
 const sampleExercises = <Exercise>[
