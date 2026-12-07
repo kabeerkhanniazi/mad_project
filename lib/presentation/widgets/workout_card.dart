@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/spacing.dart';
 import '../../data/sample_data.dart';
 import '../../data/workouts.dart';
+import '../../data/workouts_repository.dart';
 import 'app_card.dart';
 import 'app_shell.dart';
 
@@ -16,24 +17,43 @@ Future<bool> confirmWorkoutDelete(BuildContext context, Workout workout) =>
       action: 'Delete',
     );
 
-void removeWithUndo(
+/// Deletes from the database, then offers Undo. The removed object keeps its
+/// id and createdAt, so Undo puts it back in the same place.
+Future<void> removeWithUndo(
   ScaffoldMessengerState messenger,
-  WorkoutsNotifier notifier,
+  WorkoutsRepository repository,
   Workout workout,
-) {
-  final removed = notifier.remove(workout.id);
-  if (removed == null) return;
-  messenger
-    ..clearSnackBars()
-    ..showSnackBar(
-      SnackBar(
-        content: Text('Deleted “${workout.title}”'),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () => notifier.restore(removed),
-        ),
+) async {
+  messenger.clearSnackBars();
+  try {
+    await repository.remove(workout.id);
+  } catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text('Could not delete: $e')));
+    return;
+  }
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text('Deleted “${workout.title}”'),
+      action: SnackBarAction(
+        label: 'Undo',
+        onPressed: () => repository.restore(workout),
       ),
-    );
+    ),
+  );
+}
+
+/// Favourite on a card or on Detail. A failed write shows a message.
+Future<void> toggleFavourite(
+  BuildContext context,
+  WidgetRef ref,
+  Workout w,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await ref.read(workoutsRepositoryProvider).toggleFavourite(w);
+  } catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text('Could not save: $e')));
+  }
 }
 
 class WorkoutCard extends ConsumerWidget {
@@ -59,7 +79,7 @@ class WorkoutCard extends ConsumerWidget {
       confirmDismiss: (_) => confirmWorkoutDelete(context, workout),
       onDismissed: (_) => removeWithUndo(
         ScaffoldMessenger.of(context),
-        ref.read(workoutsProvider.notifier),
+        ref.read(workoutsRepositoryProvider),
         workout,
       ),
       child: AppCard(
@@ -75,8 +95,7 @@ class WorkoutCard extends ConsumerWidget {
             workout.favourite ? Icons.star : Icons.star_border,
             color: colors.primary,
           ),
-          onPressed: () =>
-              ref.read(workoutsProvider.notifier).toggleFavourite(workout.id),
+          onPressed: () => toggleFavourite(context, ref, workout),
         ),
         onTap: () => context.push(
           '/workouts/${workout.id}',

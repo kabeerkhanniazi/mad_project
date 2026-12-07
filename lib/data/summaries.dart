@@ -31,9 +31,11 @@ final monthSummaryProvider = Provider<PeriodSummary>(
 PeriodSummary _summarise(Ref ref, int oldest, int newest) {
   final settings = ref.watch(settingsProvider);
   final habits = ref.watch(habitsProvider);
-  final workouts = ref
-      .watch(workoutsProvider)
-      .where((w) => w.daysAgo >= newest && w.daysAgo <= oldest);
+  // While the database is still loading, the totals count no workouts.
+  final workouts =
+      (ref.watch(workoutsProvider).valueOrNull ?? const <Workout>[]).where(
+        (w) => w.daysAgo >= newest && w.daysAgo <= oldest,
+      );
   var steps = 0, tracked = 0, met = 0, done = 0, due = 0;
   for (int day = newest; day <= oldest; day++) {
     final count = settings.stepsOnDay(day);

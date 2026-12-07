@@ -226,7 +226,7 @@ void main() {
       await a.key('enable-steps');
       expect(find.text('No steps recorded yet'), findsOneWidget);
       final fresh = await LabApp.open(t, '/home');
-      expect(fresh.state.read(workoutsProvider).length, 10);
+      expect(fresh.state.read(workoutsProvider).requireValue.length, 10);
       expect(fresh.state.read(habitsProvider).habits.length, 6);
       expect(fresh.state.read(settingsProvider).stepGoal, 8000);
     },

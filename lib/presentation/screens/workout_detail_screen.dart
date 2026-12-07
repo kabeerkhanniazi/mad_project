@@ -26,18 +26,34 @@ class WorkoutDetailScreen extends ConsumerWidget {
     if (!await confirmWorkoutDelete(context, workout) || !context.mounted) {
       return;
     }
-    final notifier = ref.read(workoutsProvider.notifier);
+    final repository = ref.read(workoutsRepositoryProvider);
     final messenger = ScaffoldMessenger.of(context);
+    // Leave first, so Detail never tries to show a workout that has gone.
     backOr(context, '/home');
-    removeWithUndo(messenger, notifier, workout);
+    await removeWithUndo(messenger, repository, workout);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final workout = ref
-        .watch(workoutsProvider)
+    // Find the workout by id in the list that the provider holds.
+    final async = ref.watch(workoutsProvider);
+    final workout = (async.valueOrNull ?? const <Workout>[])
         .where((w) => w.id == id)
         .firstOrNull;
+    if (workout == null && !async.hasValue) {
+      return AppPage(
+        appBar: AppBar(title: const Text('Workout detail')),
+        body: async.hasError
+            ? Center(
+                child: LoadErrorView(
+                  what: 'this workout',
+                  error: async.error!,
+                  onRetry: () => ref.invalidate(workoutsProvider),
+                ),
+              )
+            : const LoadingView(label: 'Loading workout'),
+      );
+    }
     final theme = Theme.of(context);
     return AppPage(
       appBar: AppBar(
@@ -103,8 +119,7 @@ class WorkoutDetailScreen extends ConsumerWidget {
                   label: workout.favourite
                       ? 'Remove favourite'
                       : 'Mark favourite',
-                  onPressed: () =>
-                      ref.read(workoutsProvider.notifier).toggleFavourite(id),
+                  onPressed: () => toggleFavourite(context, ref, workout),
                 ),
                 if (workout.type == WorkoutType.strength) ...[
                   const SectionTitle('Exercises'),

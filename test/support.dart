@@ -4,8 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
 import 'package:fitness_habit_tracker/app/router.dart';
+import 'package:fitness_habit_tracker/data/db/app_database.dart';
 import 'package:fitness_habit_tracker/main.dart';
+
+// Tests read provider values with .requireValue (an AsyncValue extension).
+export 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncValueX;
+
+/// A fresh database in memory: nothing is written to disk.
+AppDatabase memoryDb() => AppDatabase.forTesting(
+  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
+);
 
 Future<void> loadFonts() async {
   final path =
@@ -37,12 +48,21 @@ class LabApp {
     String path, {
     double width = 600,
     double height = 900,
+    AppDatabase? database,
+    List<Override> overrides = const [],
+    bool settle = true,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, height);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final container = ProviderContainer();
+    // A fresh in-memory database per app, unless a test shares one to
+    // simulate a restart.
+    final db = database ?? memoryDb();
+    if (database == null) addTearDown(db.close);
+    final container = ProviderContainer(
+      overrides: [databaseProvider.overrideWithValue(db), ...overrides],
+    );
     final router = createRouter(initial: path);
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -50,7 +70,8 @@ class LabApp {
         child: MyApp(router: router),
       ),
     );
-    await tester.pumpAndSettle();
+    // settle: false lets a test look at the first frame (the loading state).
+    if (settle) await tester.pumpAndSettle();
     addTearDown(() {
       router.dispose();
       container.dispose();

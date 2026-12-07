@@ -52,6 +52,7 @@ void main() {
       expect(
         a.state
             .read(workoutsProvider)
+            .requireValue
             .firstWhere((w) => w.id == 'w3')
             .favourite,
         isFalse,
@@ -90,7 +91,7 @@ void main() {
       await a.textTap('PM');
       await a.textTap('OK');
       await a.key('save-workout');
-      final w = a.state.read(workoutsProvider).first;
+      final w = a.state.read(workoutsProvider).requireValue.first;
       expect(w.daysAgo, 2);
       expect(w.startMinutes, 16 * 60 + 35);
     },

@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
+import 'package:path_provider/path_provider.dart';
 
 import '../../app/format.dart';
 import '../sample_data.dart';
@@ -169,6 +170,10 @@ class AppDatabase extends _$AppDatabase {
 
 QueryExecutor _openConnection() => driftDatabase(
   name: 'fitness_db',
+  // The app's private support folder, not the user's Documents folder.
+  native: const DriftNativeOptions(
+    databaseDirectory: getApplicationSupportDirectory,
+  ),
   // Web is not set up yet: it needs these two files in web/ (see README).
   web: DriftWebOptions(
     sqlite3Wasm: Uri.parse('sqlite3.wasm'),

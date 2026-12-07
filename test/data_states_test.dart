@@ -1,0 +1,89 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fitness_habit_tracker/data/sample_data.dart';
+import 'package:fitness_habit_tracker/data/workouts.dart';
+import 'package:fitness_habit_tracker/data/workouts_repository.dart';
+
+import 'support.dart';
+
+/// A repository that cannot read, to show the error state on purpose.
+class BrokenWorkoutsRepository implements WorkoutsRepository {
+  bool broken = true;
+  final _samples = sampleWorkouts;
+
+  @override
+  Stream<List<Workout>> watchAll() => broken
+      ? Stream.error(Exception('database is locked'))
+      : Stream.value(_samples);
+
+  @override
+  Future<void> add(Workout draft) async => throw Exception('disk is full');
+  @override
+  Future<void> update(Workout edited) async => throw Exception('disk is full');
+  @override
+  Future<void> toggleFavourite(Workout workout) async {}
+  @override
+  Future<void> remove(String id) async {}
+  @override
+  Future<void> restore(Workout workout) async {}
+  @override
+  Future<void> clear() async {}
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadFonts);
+
+  testWidgets('Home shows the loading state, then workouts from Drift', (
+    t,
+  ) async {
+    final a = await LabApp.open(t, '/home', settle: false);
+    expect(find.bySemanticsLabel('Loading workouts'), findsOneWidget);
+    await t.pumpAndSettle();
+    expect(find.bySemanticsLabel('Loading workouts'), findsNothing);
+    expect(find.text('Push day'), findsOneWidget);
+    expect(a.state.read(workoutsProvider).requireValue, hasLength(10));
+  });
+
+  testWidgets('A read error shows a message and Retry loads the list', (
+    t,
+  ) async {
+    final repo = BrokenWorkoutsRepository();
+    final a = await LabApp.open(
+      t,
+      '/home',
+      overrides: [workoutsRepositoryProvider.overrideWithValue(repo)],
+    );
+    expect(find.text('Could not load workouts'), findsOneWidget);
+    expect(find.text('Exception: database is locked'), findsOneWidget);
+    repo.broken = false;
+    await a.textTap('Retry');
+    expect(find.text('Could not load workouts'), findsNothing);
+    expect(find.text('Push day'), findsOneWidget);
+  });
+
+  testWidgets('A failed save keeps the form open and says so', (t) async {
+    final repo = BrokenWorkoutsRepository()..broken = false;
+    final a = await LabApp.open(
+      t,
+      '/workouts/log?mode=past',
+      overrides: [workoutsRepositoryProvider.overrideWithValue(repo)],
+    );
+    await a.type(a.field('Workout title'), 'Campus run');
+    await a.textTap('Timed activity');
+    await a.type(a.field('Duration (minutes)'), '25');
+    await a.key('save-workout');
+    expect(
+      find.text('Could not save: Exception: disk is full'),
+      findsOneWidget,
+    );
+    expect(find.text('Workout log'), findsOneWidget);
+    expect(find.text('Campus run'), findsOneWidget);
+  });
+
+  testWidgets('An empty database shows the empty state', (t) async {
+    final a = await LabApp.open(t, '/home');
+    await a.state.read(workoutsRepositoryProvider).clear();
+    await t.pumpAndSettle();
+    expect(find.text('No workouts yet'), findsOneWidget);
+  });
+}

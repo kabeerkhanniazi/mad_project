@@ -44,3 +44,37 @@ class StatusView extends StatelessWidget {
     ),
   );
 }
+
+/// The loading state of a list that comes from the database or the API.
+class LoadingView extends StatelessWidget {
+  const LoadingView({super.key, required this.label});
+  final String label;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(Gap.m),
+    child: Center(child: CircularProgressIndicator(semanticsLabel: label)),
+  );
+}
+
+/// The error state: a readable message and a Retry button, never a red
+/// screen or a raw stack trace.
+class LoadErrorView extends StatelessWidget {
+  const LoadErrorView({
+    super.key,
+    required this.what,
+    required this.error,
+    required this.onRetry,
+  });
+  final String what;
+  final Object error;
+  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) => StatusView(
+    icon: Icons.error_outline,
+    color: Theme.of(context).colorScheme.error,
+    title: 'Could not load $what',
+    message: '$error',
+    actionLabel: 'Retry',
+    onAction: onRetry,
+  );
+}

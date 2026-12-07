@@ -20,8 +20,7 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final workouts = ref.watch(workoutsProvider);
-    final loading = ref.watch(workoutListReadyProvider).isLoading;
+    final workouts = ref.watch(workoutsProvider); // AsyncValue<List<Workout>>
     final week = ref.watch(weekSummaryProvider(0));
     final settings = ref.watch(settingsProvider);
     final habits = ref.watch(habitsProvider);
@@ -101,25 +100,31 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
           const SectionTitle('Recent workouts'),
-          if (loading)
-            const Center(
-              child: CircularProgressIndicator(
-                semanticsLabel: 'Loading workouts',
-              ),
-            )
-          else if (workouts.isEmpty)
-            const StatusView(
-              icon: Icons.fitness_center,
-              title: 'No workouts yet',
-              message: 'Use Log past workout to add your first entry.',
-            )
-          else
-            ResponsiveCards(
-              children: [
-                for (final w in workouts.take(3))
-                  WorkoutCard(key: ValueKey(w.id), workout: w, source: 'home'),
-              ],
+          // The three states of real data: loading, error, data (or empty).
+          workouts.when(
+            loading: () => const LoadingView(label: 'Loading workouts'),
+            error: (e, _) => LoadErrorView(
+              what: 'workouts',
+              error: e,
+              onRetry: () => ref.invalidate(workoutsProvider),
             ),
+            data: (items) => items.isEmpty
+                ? const StatusView(
+                    icon: Icons.fitness_center,
+                    title: 'No workouts yet',
+                    message: 'Use Log past workout to add your first entry.',
+                  )
+                : ResponsiveCards(
+                    children: [
+                      for (final w in items.take(3))
+                        WorkoutCard(
+                          key: ValueKey(w.id),
+                          workout: w,
+                          source: 'home',
+                        ),
+                    ],
+                  ),
+          ),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(

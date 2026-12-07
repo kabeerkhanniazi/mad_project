@@ -407,7 +407,9 @@ WorkoutExercise _sample(String id, List<ExerciseSet> sets) =>
 /// The first record has the newest createdAt, so it is listed first.
 List<Workout> get sampleWorkouts {
   final seededAt = DateTime.now();
-  DateTime order(int i) => seededAt.subtract(Duration(minutes: i));
+  // At least a minute in the past: the database keeps whole seconds, so a
+  // workout saved right after seeding still sorts above every sample.
+  DateTime order(int i) => seededAt.subtract(Duration(minutes: i + 1));
   return [
     Workout(
       id: 'w1',

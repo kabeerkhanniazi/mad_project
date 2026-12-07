@@ -82,8 +82,8 @@ class _WorkoutLogScreenState extends ConsumerState<WorkoutLogScreen> {
         ? LogMode.past
         : LogMode.live;
     if (_mode == LogMode.edit) {
-      final w = ref
-          .read(workoutsProvider)
+      // The editor is opened from Detail, so the list is already loaded.
+      final w = (ref.read(workoutsProvider).valueOrNull ?? const <Workout>[])
           .where((w) => w.id == widget.workoutId)
           .firstOrNull;
       _found = w != null;
@@ -125,7 +125,10 @@ class _WorkoutLogScreenState extends ConsumerState<WorkoutLogScreen> {
     if (picked != null && mounted) setState(() => _append(picked));
   }
 
-  void _save() {
+  bool _saving = false;
+
+  Future<void> _save() async {
+    if (_saving) return;
     if (!_form.currentState!.validate()) {
       final target = _titleKey.currentState?.hasError == true
           ? _titleKey.currentContext
@@ -151,12 +154,26 @@ class _WorkoutLogScreenState extends ConsumerState<WorkoutLogScreen> {
           ? [for (final e in _exercises) e.freeze()]
           : [],
     );
-    final store = ref.read(workoutsProvider.notifier);
-    if (id == null) {
-      store.add(workout);
-    } else {
-      store.update(workout);
+    // No more notifier: the repository writes to the database, and the
+    // stream updates Home and History by itself.
+    final repository = ref.read(workoutsRepositoryProvider);
+    setState(() => _saving = true);
+    try {
+      if (id == null) {
+        await repository.add(workout);
+      } else {
+        await repository.update(workout);
+      }
+    } catch (e) {
+      // Write failed: say so and keep the form open with the draft.
+      if (mounted) {
+        setState(() => _saving = false);
+        showSnack(context, 'Could not save: $e');
+      }
+      return;
     }
+    if (!mounted) return;
+    _clock.stop();
     showSnack(context, 'Saved');
     backOr(context, '/home');
   }
@@ -357,7 +374,7 @@ class _WorkoutLogScreenState extends ConsumerState<WorkoutLogScreen> {
                     label: _mode == LogMode.edit
                         ? 'Save changes'
                         : 'Finish and save',
-                    onPressed: _save,
+                    onPressed: _saving ? null : _save,
                   ),
                 ],
               ),

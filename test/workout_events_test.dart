@@ -22,7 +22,7 @@ void main() {
       await a.type(a.field('Duration (minutes)'), '25');
       await a.key('save-workout');
       expect(find.text('Saved'), findsOneWidget);
-      final added = a.state.read(workoutsProvider).first;
+      final added = a.state.read(workoutsProvider).requireValue.first;
       expect(added.title, 'Campus run');
       expect(a.state.read(weekSummaryProvider(0)).workouts, oldWeek + 1);
       await a.textTap('Campus run');
@@ -32,20 +32,26 @@ void main() {
       await a.type(a.field('Workout title'), 'Track intervals');
       await a.key('save-workout');
       expect(find.text('Track intervals'), findsOneWidget);
-      expect(a.state.read(workoutsProvider).first.id, added.id);
-      expect(a.state.read(workoutsProvider).first.favourite, isTrue);
+      expect(a.state.read(workoutsProvider).requireValue.first.id, added.id);
+      expect(
+        a.state.read(workoutsProvider).requireValue.first.favourite,
+        isTrue,
+      );
       await a.tip('Delete workout');
       await a.textTap('Cancel');
       expect(find.text('Workout detail'), findsOneWidget);
       await a.tip('Delete workout');
       await a.textTap('Delete');
       expect(
-        a.state.read(workoutsProvider).any((w) => w.id == added.id),
+        a.state
+            .read(workoutsProvider)
+            .requireValue
+            .any((w) => w.id == added.id),
         isFalse,
       );
       expect(a.state.read(weekSummaryProvider(0)).workouts, oldWeek);
       await a.textTap('Undo');
-      expect(a.state.read(workoutsProvider).first.id, added.id);
+      expect(a.state.read(workoutsProvider).requireValue.first.id, added.id);
 
       final card = find.byKey(ValueKey('swipe-${added.id}'));
       for (final answer in ['Cancel', 'Delete']) {
@@ -120,7 +126,7 @@ void main() {
         'Remove exercise',
       ); // remove the first exercise, leave the manual one
       await a.key('save-workout');
-      final w = a.state.read(workoutsProvider).first;
+      final w = a.state.read(workoutsProvider).requireValue.first;
       expect(w.exercises.single.name, 'Wall slides');
       expect(w.exercises.single.sets.single.reps, 6);
       await a.textTap('Strength practice');
@@ -162,6 +168,6 @@ void main() {
     await a.back();
     await a.tip('Discard changes');
     await a.textTap('Discard');
-    expect(a.state.read(workoutsProvider).length, 10);
+    expect(a.state.read(workoutsProvider).requireValue.length, 10);
   });
 }

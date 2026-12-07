@@ -25,8 +25,8 @@ class _WorkoutHistoryState extends ConsumerState<WorkoutHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final week = ref.watch(weekSummaryProvider(0));
-    final workouts = ref.watch(workoutsProvider);
-    final loading = ref.watch(workoutListReadyProvider).isLoading;
+    final async = ref.watch(workoutsProvider); // loading, error or data
+    final workouts = async.valueOrNull ?? const [];
     final filtered = workouts
         .where(
           (w) =>
@@ -91,12 +91,14 @@ class _WorkoutHistoryState extends ConsumerState<WorkoutHistoryScreen> {
               onSelected: (v) => setState(() => _favouritesOnly = v),
             ),
           ),
-          if (loading)
-            const Center(
-              child: CircularProgressIndicator(
-                semanticsLabel: 'Loading workouts',
-              ),
+          if (async.hasError)
+            LoadErrorView(
+              what: 'workouts',
+              error: async.error!,
+              onRetry: () => ref.invalidate(workoutsProvider),
             )
+          else if (!async.hasValue)
+            const LoadingView(label: 'Loading workouts')
           else if (filtered.isEmpty)
             StatusView(
               icon: Icons.fitness_center,

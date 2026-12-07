@@ -1,12 +1,7 @@
-import 'package:drift/drift.dart' show DatabaseConnection;
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fitness_habit_tracker/data/db/app_database.dart';
 
-/// A fresh database in memory: nothing is written to disk.
-AppDatabase memoryDb() => AppDatabase.forTesting(
-  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
-);
+import 'support.dart' show memoryDb;
 
 void main() {
   late AppDatabase db;
