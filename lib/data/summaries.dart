@@ -1,0 +1,62 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../app/format.dart';
+import 'habits.dart';
+import 'sample_data.dart';
+import 'settings.dart';
+import 'workouts.dart';
+
+const sampleWeekCount = 4;
+int weekStartDaysAgo(int weeksBack) => today().weekday - 1 + 7 * weeksBack;
+int stepStreak(TrackerSettings settings) {
+  var streak = (settings.stepsOnDay(0) ?? 0) >= settings.stepGoal ? 1 : 0;
+  for (var d = 1; (settings.stepsOnDay(d) ?? 0) >= settings.stepGoal; d++) {
+    streak++;
+  }
+  return streak;
+}
+
+final weekSummaryProvider = Provider.family<PeriodSummary, int>((
+  ref,
+  weeksBack,
+) {
+  final start = weekStartDaysAgo(weeksBack);
+  return _summarise(ref, start, weeksBack == 0 ? 0 : start - 6);
+});
+
+final monthSummaryProvider = Provider<PeriodSummary>(
+  (ref) => _summarise(ref, today().day - 1, 0),
+);
+
+PeriodSummary _summarise(Ref ref, int oldest, int newest) {
+  final settings = ref.watch(settingsProvider);
+  final habits = ref.watch(habitsProvider);
+  final workouts = ref
+      .watch(workoutsProvider)
+      .where((w) => w.daysAgo >= newest && w.daysAgo <= oldest);
+  var steps = 0, tracked = 0, met = 0, done = 0, due = 0;
+  for (int day = newest; day <= oldest; day++) {
+    final count = settings.stepsOnDay(day);
+    if (count != null) {
+      tracked++;
+      steps += count;
+      if (count >= settings.stepGoal) met++;
+    }
+    for (final h in habits.habits) {
+      if (!habits.due(h, day)) continue;
+      due++;
+      if (habits.isDone(h.id, day)) done++;
+    }
+  }
+  return PeriodSummary(
+    workouts: workouts.length,
+    workoutTarget: settings.weeklyWorkoutTarget,
+    minutes: workouts.fold(0, (total, w) => total + w.minutes),
+    steps: steps,
+    trackedDays: tracked,
+    days: oldest - newest + 1,
+    goalMetDays: met,
+    habitsDone: done,
+    habitsDue: due,
+  );
+}
