@@ -69,6 +69,7 @@ void main() {
     final first = AppDatabase.forTesting(NativeDatabase(file));
     await first.customStatement('DROP TABLE cached_exercise_rows');
     await first.customStatement('DROP TABLE activity_rows');
+    await first.customStatement('DROP TABLE vital_rows');
     await first.customStatement('PRAGMA user_version = 2');
     final workouts = (await first.select(first.workoutRows).get()).length;
     await first.close();
@@ -76,6 +77,7 @@ void main() {
     final second = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(second.close);
     expect(await second.select(second.cachedExerciseRows).get(), isEmpty);
+    expect(await second.select(second.vitalRows).get(), isEmpty); // 4 -> 5
     expect(await second.select(second.workoutRows).get(), hasLength(workouts));
     expect(workouts, greaterThan(0));
   });

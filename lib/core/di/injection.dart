@@ -16,6 +16,8 @@ import '../../data/repositories/drift_settings_repository.dart';
 import '../../data/repositories/drift_workouts_repository.dart';
 import '../../data/datasources/local/exercise_cache_data_source.dart';
 import '../../data/datasources/remote/wger_remote_data_source.dart';
+import '../../data/datasources/watch/luna_watch_service.dart';
+import '../../data/repositories/drift_vitals_repository.dart';
 import '../../data/repositories/exercise_repository_impl.dart';
 import '../../data/repositories/firebase_auth_repository.dart';
 import '../../domain/repositories/activities_repository.dart';
@@ -23,8 +25,10 @@ import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/exercises_repository.dart';
 import '../../domain/repositories/habits_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
+import '../../domain/repositories/vitals_repository.dart';
 import '../../domain/repositories/workouts_repository.dart';
 import '../../domain/services/location_service.dart';
+import '../../domain/services/watch_service.dart';
 
 final getIt = GetIt.instance;
 
@@ -37,6 +41,7 @@ Future<void> configureDependencies({
   ExercisesRepository? exercisesRepository,
   AuthRepository? auth,
   LocationService? location,
+  WatchService? watch,
 }) async {
   await getIt.reset();
   getIt
@@ -60,6 +65,11 @@ Future<void> configureDependencies({
     ..registerLazySingleton<LocationService>(
       () => location ?? GeolocatorLocationService(),
     )
+    ..registerLazySingleton<VitalsRepository>(
+      () => DriftVitalsRepository(getIt()),
+    )
+    // One watch connection for the whole app.
+    ..registerLazySingleton<WatchService>(() => watch ?? LunaWatchService())
     ..registerLazySingleton<SettingsRepository>(
       () => DriftSettingsRepository(getIt()),
     )

@@ -332,8 +332,10 @@ class _ControlSheet extends ConsumerWidget {
                       unit: '/km',
                       label: 'Pace',
                     ),
+                    // Live from the Zero Luna while it is connected.
                     _Figure(
-                      value: '--',
+                      key: const Key('record-heart'),
+                      value: rec.heartRate?.toString() ?? '--',
                       unit: 'bpm',
                       label: 'Heart rate',
                       color: p.heart,

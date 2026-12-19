@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,8 @@ import '../../core/di/injection.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/repositories/activities_repository.dart';
 import '../../domain/services/location_service.dart';
+import '../../domain/services/watch_service.dart';
+import 'watch_providers.dart';
 
 final activitiesRepositoryProvider = Provider<ActivitiesRepository>(
   (ref) => getIt<ActivitiesRepository>(),
@@ -35,6 +38,7 @@ class RecordingState {
     this.elapsed = Duration.zero,
     this.startedAt,
     this.lastFix,
+    this.heartRate,
   });
 
   final RecordingPhase phase;
@@ -51,6 +55,9 @@ class RecordingState {
   /// The newest fix, accepted or not: the blue dot and the GPS signal.
   final TrackPoint? lastFix;
 
+  /// The newest reading from the watch, or null without a watch.
+  final int? heartRate;
+
   int? get paceSeconds => paceFor(distanceMeters, elapsed.inSeconds);
 
   RecordingState copyWith({
@@ -60,6 +67,8 @@ class RecordingState {
     double? distanceMeters,
     Duration? elapsed,
     TrackPoint? lastFix,
+    int? heartRate,
+    bool noHeartRate = false,
   }) => RecordingState(
     phase: phase ?? this.phase,
     type: type ?? this.type,
@@ -68,6 +77,7 @@ class RecordingState {
     elapsed: elapsed ?? this.elapsed,
     startedAt: startedAt,
     lastFix: lastFix ?? this.lastFix,
+    heartRate: noHeartRate ? null : heartRate ?? this.heartRate,
   );
 }
 
@@ -81,6 +91,11 @@ class RecordingNotifier extends Notifier<RecordingState> {
   /// After a pause, the next fix starts a new piece of the route: the
   /// distance walked while paused does not count.
   bool _newSegment = false;
+
+  /// Live heart rate from the watch, while it is connected.
+  StreamSubscription<int>? _heart;
+  StreamSubscription<WatchStatus>? _watchLink;
+  int _heartSum = 0, _heartCount = 0, _heartMax = 0;
 
   @override
   RecordingState build() {
@@ -107,6 +122,10 @@ class RecordingNotifier extends Notifier<RecordingState> {
       lastFix: state.lastFix,
     );
     _fixes = ref.read(locationServiceProvider).track().listen(_onFix);
+    _heartSum = _heartCount = _heartMax = 0;
+    final watch = ref.read(watchServiceProvider);
+    _watchLink = watch.statusChanges().listen((s) => _followWatch(s.connected));
+    _followWatch(watch.status.connected);
     _ticker = Timer.periodic(
       const Duration(seconds: 1),
       (_) => state = state.copyWith(elapsed: _watch.elapsed),
@@ -138,6 +157,31 @@ class RecordingNotifier extends Notifier<RecordingState> {
       elapsed: _watch.elapsed,
       lastFix: fix,
     );
+  }
+
+  /// Heart rate comes while the watch is connected, and stops (showing
+  /// "--") when it disconnects. It starts again if the watch comes back.
+  void _followWatch(bool connected) {
+    if (connected && _heart == null) {
+      _heart = ref
+          .read(watchServiceProvider)
+          .liveHeartRate()
+          .listen(_onHeartRate, onError: (Object _) {});
+    } else if (!connected && _heart != null) {
+      _heart?.cancel();
+      _heart = null;
+      state = state.copyWith(noHeartRate: true);
+    }
+  }
+
+  /// Shown always; counted for the average and max only while recording.
+  void _onHeartRate(int bpm) {
+    if (state.phase == RecordingPhase.recording) {
+      _heartSum += bpm;
+      _heartCount++;
+      _heartMax = math.max(_heartMax, bpm);
+    }
+    state = state.copyWith(heartRate: bpm);
   }
 
   void pause() {
@@ -172,6 +216,10 @@ class RecordingNotifier extends Notifier<RecordingState> {
       distanceMeters: s.distanceMeters,
       route: s.route,
       createdAt: now,
+      averageHeartRate: _heartCount == 0
+          ? null
+          : (_heartSum / _heartCount).round(),
+      maxHeartRate: _heartCount == 0 ? null : _heartMax,
     );
     await ref.read(activitiesRepositoryProvider).save(activity);
     state = RecordingState(type: s.type, lastFix: s.lastFix);
@@ -188,6 +236,10 @@ class RecordingNotifier extends Notifier<RecordingState> {
     _fixes = null;
     _ticker?.cancel();
     _ticker = null;
+    _heart?.cancel();
+    _heart = null;
+    _watchLink?.cancel();
+    _watchLink = null;
     _watch.stop();
   }
 }

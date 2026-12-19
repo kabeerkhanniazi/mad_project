@@ -191,6 +191,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: () => context.push('/steps'),
           ),
 
+          const SectionTitle('Devices'),
+          AppCard(
+            icon: Icons.watch,
+            title: 'Zero Luna watch',
+            subtitle: 'Heart rate and blood pressure over Bluetooth',
+            onTap: () => context.push('/watch'),
+          ),
+
           const SectionTitle('Preferences'),
           Card(
             child: Column(

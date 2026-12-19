@@ -7,6 +7,10 @@ import 'package:fitness_habit_tracker/domain/repositories/exercises_repository.d
 import 'package:fitness_habit_tracker/domain/repositories/habits_repository.dart';
 import 'package:fitness_habit_tracker/domain/repositories/settings_repository.dart';
 import 'package:fitness_habit_tracker/domain/repositories/workouts_repository.dart';
+import 'package:fitness_habit_tracker/data/datasources/watch/luna_watch_service.dart';
+import 'package:fitness_habit_tracker/data/repositories/drift_vitals_repository.dart';
+import 'package:fitness_habit_tracker/domain/repositories/vitals_repository.dart';
+import 'package:fitness_habit_tracker/domain/services/watch_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';
@@ -25,6 +29,10 @@ void main() {
     expect(getIt<HabitsRepository>(), isA<DriftHabitsRepository>());
     expect(getIt<SettingsRepository>(), isA<DriftSettingsRepository>());
     expect(getIt<ExercisesRepository>(), isA<FakeExercisesRepository>());
+    expect(getIt<VitalsRepository>(), isA<DriftVitalsRepository>());
+    // The real watch: making it touches no Bluetooth until connect().
+    expect(getIt<WatchService>(), isA<LunaWatchService>());
+    expect(getIt<WatchService>().status.link, WatchLink.disconnected);
     // Lazy singletons: every screen shares one repository.
     expect(
       identical(getIt<WorkoutsRepository>(), getIt<WorkoutsRepository>()),

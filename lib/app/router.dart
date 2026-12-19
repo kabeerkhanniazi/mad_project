@@ -26,6 +26,7 @@ import '../presentation/screens/record_screen.dart';
 import '../presentation/screens/result_screen.dart';
 import '../presentation/screens/settings_screen.dart';
 import '../presentation/screens/steps_screen.dart';
+import '../presentation/screens/watch_screen.dart';
 import '../presentation/screens/weekly_summary_screen.dart';
 import '../presentation/screens/welcome_screen.dart';
 import '../presentation/screens/workout_detail_screen.dart';
@@ -165,6 +166,8 @@ GoRouter createRouter({String? initial, AuthRepository? auth}) {
         path: '/activities/:id',
         builder: (c, s) => ActivityDetailScreen(id: s.pathParameters['id']!),
       ),
+      // The Zero Luna watch: heart rate and blood pressure.
+      GoRoute(path: '/watch', builder: (c, s) => const WatchScreen()),
       GoRoute(path: '/summary', builder: (c, s) => const WeeklySummaryScreen()),
       GoRoute(path: '/settings', builder: (c, s) => const SettingsScreen()),
 

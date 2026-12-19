@@ -2792,6 +2792,366 @@ class ActivityRowsCompanion extends UpdateCompanion<ActivityRow> {
   }
 }
 
+class $VitalRowsTable extends VitalRows
+    with TableInfo<$VitalRowsTable, VitalRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VitalRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<VitalKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<VitalKind>($VitalRowsTable.$converterkind);
+  static const VerificationMeta _measuredAtMeta = const VerificationMeta(
+    'measuredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> measuredAt = GeneratedColumn<DateTime>(
+    'measured_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<int> value = GeneratedColumn<int>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _diastolicMeta = const VerificationMeta(
+    'diastolic',
+  );
+  @override
+  late final GeneratedColumn<int> diastolic = GeneratedColumn<int>(
+    'diastolic',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    kind,
+    measuredAt,
+    value,
+    diastolic,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vital_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VitalRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('measured_at')) {
+      context.handle(
+        _measuredAtMeta,
+        measuredAt.isAcceptableOrUnknown(data['measured_at']!, _measuredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_measuredAtMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('diastolic')) {
+      context.handle(
+        _diastolicMeta,
+        diastolic.isAcceptableOrUnknown(data['diastolic']!, _diastolicMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VitalRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VitalRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: $VitalRowsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      measuredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}measured_at'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}value'],
+      )!,
+      diastolic: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}diastolic'],
+      ),
+    );
+  }
+
+  @override
+  $VitalRowsTable createAlias(String alias) {
+    return $VitalRowsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<VitalKind, String, String> $converterkind =
+      const EnumNameConverter<VitalKind>(VitalKind.values);
+}
+
+class VitalRow extends DataClass implements Insertable<VitalRow> {
+  final int id;
+  final VitalKind kind;
+  final DateTime measuredAt;
+
+  /// Beats per minute, or the systolic (upper) pressure.
+  final int value;
+  final int? diastolic;
+  const VitalRow({
+    required this.id,
+    required this.kind,
+    required this.measuredAt,
+    required this.value,
+    this.diastolic,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['kind'] = Variable<String>(
+        $VitalRowsTable.$converterkind.toSql(kind),
+      );
+    }
+    map['measured_at'] = Variable<DateTime>(measuredAt);
+    map['value'] = Variable<int>(value);
+    if (!nullToAbsent || diastolic != null) {
+      map['diastolic'] = Variable<int>(diastolic);
+    }
+    return map;
+  }
+
+  VitalRowsCompanion toCompanion(bool nullToAbsent) {
+    return VitalRowsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      measuredAt: Value(measuredAt),
+      value: Value(value),
+      diastolic: diastolic == null && nullToAbsent
+          ? const Value.absent()
+          : Value(diastolic),
+    );
+  }
+
+  factory VitalRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VitalRow(
+      id: serializer.fromJson<int>(json['id']),
+      kind: $VitalRowsTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      measuredAt: serializer.fromJson<DateTime>(json['measuredAt']),
+      value: serializer.fromJson<int>(json['value']),
+      diastolic: serializer.fromJson<int?>(json['diastolic']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'kind': serializer.toJson<String>(
+        $VitalRowsTable.$converterkind.toJson(kind),
+      ),
+      'measuredAt': serializer.toJson<DateTime>(measuredAt),
+      'value': serializer.toJson<int>(value),
+      'diastolic': serializer.toJson<int?>(diastolic),
+    };
+  }
+
+  VitalRow copyWith({
+    int? id,
+    VitalKind? kind,
+    DateTime? measuredAt,
+    int? value,
+    Value<int?> diastolic = const Value.absent(),
+  }) => VitalRow(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    measuredAt: measuredAt ?? this.measuredAt,
+    value: value ?? this.value,
+    diastolic: diastolic.present ? diastolic.value : this.diastolic,
+  );
+  VitalRow copyWithCompanion(VitalRowsCompanion data) {
+    return VitalRow(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      measuredAt: data.measuredAt.present
+          ? data.measuredAt.value
+          : this.measuredAt,
+      value: data.value.present ? data.value.value : this.value,
+      diastolic: data.diastolic.present ? data.diastolic.value : this.diastolic,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VitalRow(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('value: $value, ')
+          ..write('diastolic: $diastolic')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, measuredAt, value, diastolic);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VitalRow &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.measuredAt == this.measuredAt &&
+          other.value == this.value &&
+          other.diastolic == this.diastolic);
+}
+
+class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
+  final Value<int> id;
+  final Value<VitalKind> kind;
+  final Value<DateTime> measuredAt;
+  final Value<int> value;
+  final Value<int?> diastolic;
+  const VitalRowsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.measuredAt = const Value.absent(),
+    this.value = const Value.absent(),
+    this.diastolic = const Value.absent(),
+  });
+  VitalRowsCompanion.insert({
+    this.id = const Value.absent(),
+    required VitalKind kind,
+    required DateTime measuredAt,
+    required int value,
+    this.diastolic = const Value.absent(),
+  }) : kind = Value(kind),
+       measuredAt = Value(measuredAt),
+       value = Value(value);
+  static Insertable<VitalRow> custom({
+    Expression<int>? id,
+    Expression<String>? kind,
+    Expression<DateTime>? measuredAt,
+    Expression<int>? value,
+    Expression<int>? diastolic,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (measuredAt != null) 'measured_at': measuredAt,
+      if (value != null) 'value': value,
+      if (diastolic != null) 'diastolic': diastolic,
+    });
+  }
+
+  VitalRowsCompanion copyWith({
+    Value<int>? id,
+    Value<VitalKind>? kind,
+    Value<DateTime>? measuredAt,
+    Value<int>? value,
+    Value<int?>? diastolic,
+  }) {
+    return VitalRowsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      measuredAt: measuredAt ?? this.measuredAt,
+      value: value ?? this.value,
+      diastolic: diastolic ?? this.diastolic,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $VitalRowsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (measuredAt.present) {
+      map['measured_at'] = Variable<DateTime>(measuredAt.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<int>(value.value);
+    }
+    if (diastolic.present) {
+      map['diastolic'] = Variable<int>(diastolic.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VitalRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('value: $value, ')
+          ..write('diastolic: $diastolic')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2803,6 +3163,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CachedExerciseRowsTable cachedExerciseRows =
       $CachedExerciseRowsTable(this);
   late final $ActivityRowsTable activityRows = $ActivityRowsTable(this);
+  late final $VitalRowsTable vitalRows = $VitalRowsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2814,6 +3175,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     settingsRows,
     cachedExerciseRows,
     activityRows,
+    vitalRows,
   ];
 }
 
@@ -4332,6 +4694,206 @@ typedef $$ActivityRowsTableProcessedTableManager =
       ActivityRow,
       PrefetchHooks Function()
     >;
+typedef $$VitalRowsTableCreateCompanionBuilder =
+    VitalRowsCompanion Function({
+      Value<int> id,
+      required VitalKind kind,
+      required DateTime measuredAt,
+      required int value,
+      Value<int?> diastolic,
+    });
+typedef $$VitalRowsTableUpdateCompanionBuilder =
+    VitalRowsCompanion Function({
+      Value<int> id,
+      Value<VitalKind> kind,
+      Value<DateTime> measuredAt,
+      Value<int> value,
+      Value<int?> diastolic,
+    });
+
+class $$VitalRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $VitalRowsTable> {
+  $$VitalRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<VitalKind, VitalKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<DateTime> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get diastolic => $composableBuilder(
+    column: $table.diastolic,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VitalRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $VitalRowsTable> {
+  $$VitalRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get diastolic => $composableBuilder(
+    column: $table.diastolic,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VitalRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VitalRowsTable> {
+  $$VitalRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<VitalKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<int> get diastolic =>
+      $composableBuilder(column: $table.diastolic, builder: (column) => column);
+}
+
+class $$VitalRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VitalRowsTable,
+          VitalRow,
+          $$VitalRowsTableFilterComposer,
+          $$VitalRowsTableOrderingComposer,
+          $$VitalRowsTableAnnotationComposer,
+          $$VitalRowsTableCreateCompanionBuilder,
+          $$VitalRowsTableUpdateCompanionBuilder,
+          (VitalRow, BaseReferences<_$AppDatabase, $VitalRowsTable, VitalRow>),
+          VitalRow,
+          PrefetchHooks Function()
+        > {
+  $$VitalRowsTableTableManager(_$AppDatabase db, $VitalRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VitalRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VitalRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VitalRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<VitalKind> kind = const Value.absent(),
+                Value<DateTime> measuredAt = const Value.absent(),
+                Value<int> value = const Value.absent(),
+                Value<int?> diastolic = const Value.absent(),
+              }) => VitalRowsCompanion(
+                id: id,
+                kind: kind,
+                measuredAt: measuredAt,
+                value: value,
+                diastolic: diastolic,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required VitalKind kind,
+                required DateTime measuredAt,
+                required int value,
+                Value<int?> diastolic = const Value.absent(),
+              }) => VitalRowsCompanion.insert(
+                id: id,
+                kind: kind,
+                measuredAt: measuredAt,
+                value: value,
+                diastolic: diastolic,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VitalRowsTable, VitalRow>(table),
+                  BaseReferences<_$AppDatabase, $VitalRowsTable, VitalRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VitalRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VitalRowsTable,
+      VitalRow,
+      $$VitalRowsTableFilterComposer,
+      $$VitalRowsTableOrderingComposer,
+      $$VitalRowsTableAnnotationComposer,
+      $$VitalRowsTableCreateCompanionBuilder,
+      $$VitalRowsTableUpdateCompanionBuilder,
+      (VitalRow, BaseReferences<_$AppDatabase, $VitalRowsTable, VitalRow>),
+      VitalRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4348,4 +4910,6 @@ class $AppDatabaseManager {
       $$CachedExerciseRowsTableTableManager(_db, _db.cachedExerciseRows);
   $$ActivityRowsTableTableManager get activityRows =>
       $$ActivityRowsTableTableManager(_db, _db.activityRows);
+  $$VitalRowsTableTableManager get vitalRows =>
+      $$VitalRowsTableTableManager(_db, _db.vitalRows);
 }

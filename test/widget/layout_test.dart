@@ -29,6 +29,7 @@ void main() {
     '/habits/edit?id=h2',
     '/habits/edit?id=missing',
     '/steps',
+    '/watch',
     '/progress',
     '/summary',
     '/settings',

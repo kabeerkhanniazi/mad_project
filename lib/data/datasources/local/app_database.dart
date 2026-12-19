@@ -167,6 +167,18 @@ class ActivityRows extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Heart rate and blood pressure readings from the Zero Luna watch.
+@DataClassName('VitalRow')
+class VitalRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get kind => textEnum<VitalKind>()();
+  DateTimeColumn get measuredAt => dateTime()();
+
+  /// Beats per minute, or the systolic (upper) pressure.
+  IntColumn get value => integer()();
+  IntColumn get diastolic => integer().nullable()();
+}
+
 class RouteConverter extends TypeConverter<List<TrackPoint>, String> {
   const RouteConverter();
 
@@ -196,6 +208,7 @@ class RouteConverter extends TypeConverter<List<TrackPoint>, String> {
     SettingsRows,
     CachedExerciseRows,
     ActivityRows,
+    VitalRows,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -207,7 +220,8 @@ class AppDatabase extends _$AppDatabase {
   @override
   // 1: first release. 2: habit_rows.position (habit list order).
   // 3: cached_exercise_rows (the catalogue offline). 4: activity_rows (GPS).
-  int get schemaVersion => 4;
+  // 5: vital_rows (watch readings).
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -221,6 +235,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) await m.addColumn(habitRows, habitRows.position);
       if (from < 3) await m.createTable(cachedExerciseRows);
       if (from < 4) await m.createTable(activityRows);
+      if (from < 5) await m.createTable(vitalRows);
     },
   );
 

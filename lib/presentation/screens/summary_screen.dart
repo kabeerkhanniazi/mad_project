@@ -13,7 +13,9 @@ import '../providers/activities_providers.dart';
 import '../providers/habits_providers.dart';
 import '../providers/settings_providers.dart';
 import '../providers/summary_providers.dart';
+import '../providers/watch_providers.dart';
 import '../providers/workouts_providers.dart';
+import 'watch_screen.dart' show vitalIcon;
 import '../widgets/activity_card.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/design/activity_rings.dart';
@@ -44,6 +46,8 @@ class SummaryScreen extends ConsumerWidget {
     final steps = settings.stepsOnDay(0);
     final activities =
         ref.watch(activitiesProvider).valueOrNull ?? const <Activity>[];
+    final heart = ref.watch(latestVitalProvider(VitalKind.heartRate));
+    final pressure = ref.watch(latestVitalProvider(VitalKind.bloodPressure));
     // Workouts and GPS activities both count towards the Active ring.
     final minutes =
         (workouts.valueOrNull ?? const <Workout>[])
@@ -170,6 +174,44 @@ class SummaryScreen extends ConsumerWidget {
                   unit: week.workouts == 1 ? 'workout' : 'workouts',
                   caption: 'Target ${week.workoutTarget} a week',
                   onTap: () => context.push('/summary'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        // The latest Zero Luna readings; a tap opens the watch screen.
+        const GroupHeader('Health'),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: MetricTile(
+                  key: const Key('summary-heart'),
+                  icon: vitalIcon(VitalKind.heartRate),
+                  color: p.heart,
+                  title: 'Heart rate',
+                  value: heart?.reading ?? 'No reading',
+                  unit: heart == null ? null : 'bpm',
+                  caption: heart == null
+                      ? 'Tap to measure'
+                      : timeAgo(heart.measuredAt),
+                  onTap: () => context.push('/watch'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: MetricTile(
+                  key: const Key('summary-pressure'),
+                  icon: vitalIcon(VitalKind.bloodPressure),
+                  color: p.pressure,
+                  title: 'Blood pressure',
+                  value: pressure?.reading ?? 'No reading',
+                  unit: pressure == null ? null : 'mmHg',
+                  caption: pressure == null
+                      ? 'Tap to measure'
+                      : 'Watch estimate · ${timeAgo(pressure.measuredAt)}',
+                  onTap: () => context.push('/watch'),
                 ),
               ),
             ],

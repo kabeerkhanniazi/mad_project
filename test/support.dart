@@ -12,6 +12,7 @@ import 'package:fitness_habit_tracker/data/datasources/local/app_database.dart';
 import 'package:fitness_habit_tracker/domain/repositories/auth_repository.dart';
 import 'package:fitness_habit_tracker/domain/repositories/exercises_repository.dart';
 import 'package:fitness_habit_tracker/domain/services/location_service.dart';
+import 'package:fitness_habit_tracker/domain/services/watch_service.dart';
 import 'package:fitness_habit_tracker/presentation/providers/activities_providers.dart';
 import 'package:fitness_habit_tracker/data/sample_data.dart';
 import 'package:fitness_habit_tracker/core/di/injection.dart';
@@ -140,11 +141,76 @@ class FakeLocationService implements LocationService {
   @override
   Future<TrackPoint?> lastKnown() async => null;
 
+  int settingsOpened = 0;
+
   @override
-  Future<void> openAppSettings() async {}
+  Future<void> openAppSettings() async => settingsOpened++;
 
   @override
   Future<void> openLocationSettings() async {}
+}
+
+/// The Zero Luna without Bluetooth: tests choose what it answers.
+class FakeWatchService implements WatchService {
+  WatchStatus _status = const WatchStatus(WatchLink.disconnected);
+  final _changes = StreamController<WatchStatus>.broadcast();
+
+  bool bluetoothOn = true;
+  WatchException? connectError, measureError;
+  int heartRate = 68;
+  BloodPressure pressure = (systolic: 117, diastolic: 77);
+
+  /// Set it to hold a heart-rate measurement until the test completes it.
+  Completer<int>? pendingHeartRate;
+
+  /// Tests push live heart rate here; the recorder listens while connected.
+  final live = StreamController<int>.broadcast();
+
+  @override
+  WatchStatus get status => _status;
+
+  @override
+  Stream<WatchStatus> statusChanges() => _changes.stream;
+
+  void _set(WatchStatus s) {
+    _status = s;
+    _changes.add(s);
+  }
+
+  @override
+  Future<void> connect() async {
+    if (!bluetoothOn) {
+      _set(const WatchStatus(WatchLink.bluetoothOff));
+      return;
+    }
+    if (connectError != null) throw connectError!;
+    _set(const WatchStatus(WatchLink.connected, name: 'LUNA', battery: 49));
+  }
+
+  @override
+  Future<void> disconnect() async =>
+      _set(const WatchStatus(WatchLink.disconnected));
+
+  @override
+  Future<void> turnOnBluetooth() async {
+    bluetoothOn = true;
+    _set(const WatchStatus(WatchLink.disconnected));
+  }
+
+  @override
+  Future<int> measureHeartRate() async {
+    if (measureError != null) throw measureError!;
+    return pendingHeartRate?.future ?? heartRate;
+  }
+
+  @override
+  Future<BloodPressure> measureBloodPressure() async {
+    if (measureError != null) throw measureError!;
+    return pressure;
+  }
+
+  @override
+  Stream<int> liveHeartRate() => live.stream;
 }
 
 /// A fresh database in memory: nothing is written to disk.
@@ -184,12 +250,20 @@ Future<void> loadFonts() async {
 }
 
 class LabApp {
-  LabApp(this.tester, this.state, this.router, this.auth, this.location);
+  LabApp(
+    this.tester,
+    this.state,
+    this.router,
+    this.auth,
+    this.location,
+    this.watch,
+  );
   final WidgetTester tester;
   final ProviderContainer state;
   final GoRouter router;
   final FakeAuthRepository auth;
   final FakeLocationService location;
+  final FakeWatchService watch;
 
   static Future<LabApp> open(
     WidgetTester tester,
@@ -210,6 +284,7 @@ class LabApp {
     final db = database ?? memoryDb();
     if (database == null) addTearDown(db.close);
     final location = FakeLocationService();
+    final watch = FakeWatchService();
     // Signed in by default, so the login guard lets every screen open.
     final auth = FakeAuthRepository(
       user: signedIn ? FakeAuthRepository.runner : null,
@@ -220,6 +295,7 @@ class LabApp {
       exercisesRepository: FakeExercisesRepository(),
       auth: auth,
       location: location,
+      watch: watch,
     );
     final container = ProviderContainer(
       // No map tiles: tests have no network.
@@ -238,7 +314,7 @@ class LabApp {
       router.dispose();
       container.dispose();
     });
-    return LabApp(tester, container, router, auth, location);
+    return LabApp(tester, container, router, auth, location, watch);
   }
 
   Future<void> go(String path) async {
