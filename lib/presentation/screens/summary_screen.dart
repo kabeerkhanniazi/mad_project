@@ -9,10 +9,12 @@ import 'package:go_router/go_router.dart';
 import '../../app/palette.dart';
 import '../../core/utils/format.dart';
 import '../../domain/entities/entities.dart';
+import '../providers/activities_providers.dart';
 import '../providers/habits_providers.dart';
 import '../providers/settings_providers.dart';
 import '../providers/summary_providers.dart';
 import '../providers/workouts_providers.dart';
+import '../widgets/activity_card.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/design/activity_rings.dart';
 import '../widgets/design/inset_group.dart';
@@ -40,9 +42,16 @@ class SummaryScreen extends ConsumerWidget {
     ];
     final done = due.where((h) => log.isDone(h.id, 0)).length;
     final steps = settings.stepsOnDay(0);
-    final minutes = (workouts.valueOrNull ?? const <Workout>[])
-        .where((w) => w.daysAgo == 0)
-        .fold(0, (total, w) => total + w.minutes);
+    final activities =
+        ref.watch(activitiesProvider).valueOrNull ?? const <Activity>[];
+    // Workouts and GPS activities both count towards the Active ring.
+    final minutes =
+        (workouts.valueOrNull ?? const <Workout>[])
+            .where((w) => w.daysAgo == 0)
+            .fold<int>(0, (total, w) => total + w.minutes) +
+        activities
+            .where((a) => a.daysAgo == 0)
+            .fold<int>(0, (total, a) => total + a.minutes);
 
     return LargeTitlePage(
       overline: longDate(today()).toUpperCase(),
@@ -166,6 +175,10 @@ class SummaryScreen extends ConsumerWidget {
             ],
           ),
         ),
+        if (activities.isNotEmpty) ...[
+          const GroupHeader('Recent activities'),
+          for (final a in activities.take(2)) ActivityCard(activity: a),
+        ],
         GroupHeader(
           'Recent workouts',
           trailing: TextButton(

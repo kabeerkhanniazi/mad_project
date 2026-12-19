@@ -15,9 +15,18 @@ class AppShell extends StatelessWidget {
         ),
       ),
       child: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        // Record (the middle tab) opens a full-screen page instead of a branch.
+        selectedIndex: shell.currentIndex < 2
+            ? shell.currentIndex
+            : shell.currentIndex + 1,
+        onDestinationSelected: (index) {
+          if (index == 2) {
+            context.push('/record');
+            return;
+          }
+          final branch = index < 2 ? index : index - 1;
+          shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
+        },
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.track_changes),
@@ -26,6 +35,10 @@ class AppShell extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.fitness_center),
             label: 'Train',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.radio_button_checked),
+            label: 'Record',
           ),
           NavigationDestination(
             icon: Icon(Icons.check_circle_outline),

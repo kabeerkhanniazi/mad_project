@@ -147,6 +147,47 @@ class CachedExerciseRows extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Runs, walks and rides recorded with GPS.
+@DataClassName('ActivityRow')
+class ActivityRows extends Table {
+  TextColumn get id => text()();
+  TextColumn get type => textEnum<ActivityType>()();
+  TextColumn get title => text()();
+  DateTimeColumn get startedAt => dateTime()();
+  IntColumn get movingSeconds => integer()();
+  RealColumn get distanceMeters => real()();
+
+  /// The route as JSON: [[lat, lng, epoch milliseconds, accuracy], ...].
+  TextColumn get route => text().map(const RouteConverter())();
+  IntColumn get averageHeartRate => integer().nullable()();
+  IntColumn get maxHeartRate => integer().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class RouteConverter extends TypeConverter<List<TrackPoint>, String> {
+  const RouteConverter();
+
+  @override
+  List<TrackPoint> fromSql(String fromDb) => [
+    for (final p in jsonDecode(fromDb) as List)
+      TrackPoint(
+        (p[0] as num).toDouble(),
+        (p[1] as num).toDouble(),
+        DateTime.fromMillisecondsSinceEpoch(p[2] as int),
+        accuracy: (p[3] as num).toDouble(),
+      ),
+  ];
+
+  @override
+  String toSql(List<TrackPoint> value) => jsonEncode([
+    for (final p in value)
+      [p.lat, p.lng, p.time.millisecondsSinceEpoch, p.accuracy],
+  ]);
+}
+
 @DriftDatabase(
   tables: [
     WorkoutRows,
@@ -154,6 +195,7 @@ class CachedExerciseRows extends Table {
     HabitCompletionRows,
     SettingsRows,
     CachedExerciseRows,
+    ActivityRows,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -164,8 +206,8 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   // 1: first release. 2: habit_rows.position (habit list order).
-  // 3: cached_exercise_rows (the catalogue offline).
-  int get schemaVersion => 3;
+  // 3: cached_exercise_rows (the catalogue offline). 4: activity_rows (GPS).
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,6 +220,7 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(habitRows, habitRows.position);
       if (from < 3) await m.createTable(cachedExerciseRows);
+      if (from < 4) await m.createTable(activityRows);
     },
   );
 

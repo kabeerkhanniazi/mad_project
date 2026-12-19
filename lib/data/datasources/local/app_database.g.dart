@@ -2155,6 +2155,643 @@ class CachedExerciseRowsCompanion extends UpdateCompanion<CachedExerciseRow> {
   }
 }
 
+class $ActivityRowsTable extends ActivityRows
+    with TableInfo<$ActivityRowsTable, ActivityRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivityRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ActivityType, String> type =
+      GeneratedColumn<String>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<ActivityType>($ActivityRowsTable.$convertertype);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _movingSecondsMeta = const VerificationMeta(
+    'movingSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> movingSeconds = GeneratedColumn<int>(
+    'moving_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _distanceMetersMeta = const VerificationMeta(
+    'distanceMeters',
+  );
+  @override
+  late final GeneratedColumn<double> distanceMeters = GeneratedColumn<double>(
+    'distance_meters',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<TrackPoint>, String> route =
+      GeneratedColumn<String>(
+        'route',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<TrackPoint>>($ActivityRowsTable.$converterroute);
+  static const VerificationMeta _averageHeartRateMeta = const VerificationMeta(
+    'averageHeartRate',
+  );
+  @override
+  late final GeneratedColumn<int> averageHeartRate = GeneratedColumn<int>(
+    'average_heart_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _maxHeartRateMeta = const VerificationMeta(
+    'maxHeartRate',
+  );
+  @override
+  late final GeneratedColumn<int> maxHeartRate = GeneratedColumn<int>(
+    'max_heart_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    title,
+    startedAt,
+    movingSeconds,
+    distanceMeters,
+    route,
+    averageHeartRate,
+    maxHeartRate,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activity_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActivityRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('moving_seconds')) {
+      context.handle(
+        _movingSecondsMeta,
+        movingSeconds.isAcceptableOrUnknown(
+          data['moving_seconds']!,
+          _movingSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_movingSecondsMeta);
+    }
+    if (data.containsKey('distance_meters')) {
+      context.handle(
+        _distanceMetersMeta,
+        distanceMeters.isAcceptableOrUnknown(
+          data['distance_meters']!,
+          _distanceMetersMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_distanceMetersMeta);
+    }
+    if (data.containsKey('average_heart_rate')) {
+      context.handle(
+        _averageHeartRateMeta,
+        averageHeartRate.isAcceptableOrUnknown(
+          data['average_heart_rate']!,
+          _averageHeartRateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_heart_rate')) {
+      context.handle(
+        _maxHeartRateMeta,
+        maxHeartRate.isAcceptableOrUnknown(
+          data['max_heart_rate']!,
+          _maxHeartRateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivityRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivityRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      type: $ActivityRowsTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      movingSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}moving_seconds'],
+      )!,
+      distanceMeters: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}distance_meters'],
+      )!,
+      route: $ActivityRowsTable.$converterroute.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}route'],
+        )!,
+      ),
+      averageHeartRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}average_heart_rate'],
+      ),
+      maxHeartRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_heart_rate'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ActivityRowsTable createAlias(String alias) {
+    return $ActivityRowsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ActivityType, String, String> $convertertype =
+      const EnumNameConverter<ActivityType>(ActivityType.values);
+  static TypeConverter<List<TrackPoint>, String> $converterroute =
+      const RouteConverter();
+}
+
+class ActivityRow extends DataClass implements Insertable<ActivityRow> {
+  final String id;
+  final ActivityType type;
+  final String title;
+  final DateTime startedAt;
+  final int movingSeconds;
+  final double distanceMeters;
+
+  /// The route as JSON: [[lat, lng, epoch milliseconds, accuracy], ...].
+  final List<TrackPoint> route;
+  final int? averageHeartRate;
+  final int? maxHeartRate;
+  final DateTime createdAt;
+  const ActivityRow({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.startedAt,
+    required this.movingSeconds,
+    required this.distanceMeters,
+    required this.route,
+    this.averageHeartRate,
+    this.maxHeartRate,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    {
+      map['type'] = Variable<String>(
+        $ActivityRowsTable.$convertertype.toSql(type),
+      );
+    }
+    map['title'] = Variable<String>(title);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    map['moving_seconds'] = Variable<int>(movingSeconds);
+    map['distance_meters'] = Variable<double>(distanceMeters);
+    {
+      map['route'] = Variable<String>(
+        $ActivityRowsTable.$converterroute.toSql(route),
+      );
+    }
+    if (!nullToAbsent || averageHeartRate != null) {
+      map['average_heart_rate'] = Variable<int>(averageHeartRate);
+    }
+    if (!nullToAbsent || maxHeartRate != null) {
+      map['max_heart_rate'] = Variable<int>(maxHeartRate);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ActivityRowsCompanion toCompanion(bool nullToAbsent) {
+    return ActivityRowsCompanion(
+      id: Value(id),
+      type: Value(type),
+      title: Value(title),
+      startedAt: Value(startedAt),
+      movingSeconds: Value(movingSeconds),
+      distanceMeters: Value(distanceMeters),
+      route: Value(route),
+      averageHeartRate: averageHeartRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(averageHeartRate),
+      maxHeartRate: maxHeartRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxHeartRate),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ActivityRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivityRow(
+      id: serializer.fromJson<String>(json['id']),
+      type: $ActivityRowsTable.$convertertype.fromJson(
+        serializer.fromJson<String>(json['type']),
+      ),
+      title: serializer.fromJson<String>(json['title']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      movingSeconds: serializer.fromJson<int>(json['movingSeconds']),
+      distanceMeters: serializer.fromJson<double>(json['distanceMeters']),
+      route: serializer.fromJson<List<TrackPoint>>(json['route']),
+      averageHeartRate: serializer.fromJson<int?>(json['averageHeartRate']),
+      maxHeartRate: serializer.fromJson<int?>(json['maxHeartRate']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'type': serializer.toJson<String>(
+        $ActivityRowsTable.$convertertype.toJson(type),
+      ),
+      'title': serializer.toJson<String>(title),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'movingSeconds': serializer.toJson<int>(movingSeconds),
+      'distanceMeters': serializer.toJson<double>(distanceMeters),
+      'route': serializer.toJson<List<TrackPoint>>(route),
+      'averageHeartRate': serializer.toJson<int?>(averageHeartRate),
+      'maxHeartRate': serializer.toJson<int?>(maxHeartRate),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  ActivityRow copyWith({
+    String? id,
+    ActivityType? type,
+    String? title,
+    DateTime? startedAt,
+    int? movingSeconds,
+    double? distanceMeters,
+    List<TrackPoint>? route,
+    Value<int?> averageHeartRate = const Value.absent(),
+    Value<int?> maxHeartRate = const Value.absent(),
+    DateTime? createdAt,
+  }) => ActivityRow(
+    id: id ?? this.id,
+    type: type ?? this.type,
+    title: title ?? this.title,
+    startedAt: startedAt ?? this.startedAt,
+    movingSeconds: movingSeconds ?? this.movingSeconds,
+    distanceMeters: distanceMeters ?? this.distanceMeters,
+    route: route ?? this.route,
+    averageHeartRate: averageHeartRate.present
+        ? averageHeartRate.value
+        : this.averageHeartRate,
+    maxHeartRate: maxHeartRate.present ? maxHeartRate.value : this.maxHeartRate,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ActivityRow copyWithCompanion(ActivityRowsCompanion data) {
+    return ActivityRow(
+      id: data.id.present ? data.id.value : this.id,
+      type: data.type.present ? data.type.value : this.type,
+      title: data.title.present ? data.title.value : this.title,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      movingSeconds: data.movingSeconds.present
+          ? data.movingSeconds.value
+          : this.movingSeconds,
+      distanceMeters: data.distanceMeters.present
+          ? data.distanceMeters.value
+          : this.distanceMeters,
+      route: data.route.present ? data.route.value : this.route,
+      averageHeartRate: data.averageHeartRate.present
+          ? data.averageHeartRate.value
+          : this.averageHeartRate,
+      maxHeartRate: data.maxHeartRate.present
+          ? data.maxHeartRate.value
+          : this.maxHeartRate,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityRow(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('title: $title, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('movingSeconds: $movingSeconds, ')
+          ..write('distanceMeters: $distanceMeters, ')
+          ..write('route: $route, ')
+          ..write('averageHeartRate: $averageHeartRate, ')
+          ..write('maxHeartRate: $maxHeartRate, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    type,
+    title,
+    startedAt,
+    movingSeconds,
+    distanceMeters,
+    route,
+    averageHeartRate,
+    maxHeartRate,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivityRow &&
+          other.id == this.id &&
+          other.type == this.type &&
+          other.title == this.title &&
+          other.startedAt == this.startedAt &&
+          other.movingSeconds == this.movingSeconds &&
+          other.distanceMeters == this.distanceMeters &&
+          other.route == this.route &&
+          other.averageHeartRate == this.averageHeartRate &&
+          other.maxHeartRate == this.maxHeartRate &&
+          other.createdAt == this.createdAt);
+}
+
+class ActivityRowsCompanion extends UpdateCompanion<ActivityRow> {
+  final Value<String> id;
+  final Value<ActivityType> type;
+  final Value<String> title;
+  final Value<DateTime> startedAt;
+  final Value<int> movingSeconds;
+  final Value<double> distanceMeters;
+  final Value<List<TrackPoint>> route;
+  final Value<int?> averageHeartRate;
+  final Value<int?> maxHeartRate;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const ActivityRowsCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.title = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.movingSeconds = const Value.absent(),
+    this.distanceMeters = const Value.absent(),
+    this.route = const Value.absent(),
+    this.averageHeartRate = const Value.absent(),
+    this.maxHeartRate = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ActivityRowsCompanion.insert({
+    required String id,
+    required ActivityType type,
+    required String title,
+    required DateTime startedAt,
+    required int movingSeconds,
+    required double distanceMeters,
+    required List<TrackPoint> route,
+    this.averageHeartRate = const Value.absent(),
+    this.maxHeartRate = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       type = Value(type),
+       title = Value(title),
+       startedAt = Value(startedAt),
+       movingSeconds = Value(movingSeconds),
+       distanceMeters = Value(distanceMeters),
+       route = Value(route),
+       createdAt = Value(createdAt);
+  static Insertable<ActivityRow> custom({
+    Expression<String>? id,
+    Expression<String>? type,
+    Expression<String>? title,
+    Expression<DateTime>? startedAt,
+    Expression<int>? movingSeconds,
+    Expression<double>? distanceMeters,
+    Expression<String>? route,
+    Expression<int>? averageHeartRate,
+    Expression<int>? maxHeartRate,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (title != null) 'title': title,
+      if (startedAt != null) 'started_at': startedAt,
+      if (movingSeconds != null) 'moving_seconds': movingSeconds,
+      if (distanceMeters != null) 'distance_meters': distanceMeters,
+      if (route != null) 'route': route,
+      if (averageHeartRate != null) 'average_heart_rate': averageHeartRate,
+      if (maxHeartRate != null) 'max_heart_rate': maxHeartRate,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ActivityRowsCompanion copyWith({
+    Value<String>? id,
+    Value<ActivityType>? type,
+    Value<String>? title,
+    Value<DateTime>? startedAt,
+    Value<int>? movingSeconds,
+    Value<double>? distanceMeters,
+    Value<List<TrackPoint>>? route,
+    Value<int?>? averageHeartRate,
+    Value<int?>? maxHeartRate,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return ActivityRowsCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      title: title ?? this.title,
+      startedAt: startedAt ?? this.startedAt,
+      movingSeconds: movingSeconds ?? this.movingSeconds,
+      distanceMeters: distanceMeters ?? this.distanceMeters,
+      route: route ?? this.route,
+      averageHeartRate: averageHeartRate ?? this.averageHeartRate,
+      maxHeartRate: maxHeartRate ?? this.maxHeartRate,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+        $ActivityRowsTable.$convertertype.toSql(type.value),
+      );
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (movingSeconds.present) {
+      map['moving_seconds'] = Variable<int>(movingSeconds.value);
+    }
+    if (distanceMeters.present) {
+      map['distance_meters'] = Variable<double>(distanceMeters.value);
+    }
+    if (route.present) {
+      map['route'] = Variable<String>(
+        $ActivityRowsTable.$converterroute.toSql(route.value),
+      );
+    }
+    if (averageHeartRate.present) {
+      map['average_heart_rate'] = Variable<int>(averageHeartRate.value);
+    }
+    if (maxHeartRate.present) {
+      map['max_heart_rate'] = Variable<int>(maxHeartRate.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('title: $title, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('movingSeconds: $movingSeconds, ')
+          ..write('distanceMeters: $distanceMeters, ')
+          ..write('route: $route, ')
+          ..write('averageHeartRate: $averageHeartRate, ')
+          ..write('maxHeartRate: $maxHeartRate, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2165,6 +2802,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SettingsRowsTable settingsRows = $SettingsRowsTable(this);
   late final $CachedExerciseRowsTable cachedExerciseRows =
       $CachedExerciseRowsTable(this);
+  late final $ActivityRowsTable activityRows = $ActivityRowsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2175,6 +2813,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     habitCompletionRows,
     settingsRows,
     cachedExerciseRows,
+    activityRows,
   ];
 }
 
@@ -3379,6 +4018,320 @@ typedef $$CachedExerciseRowsTableProcessedTableManager =
       CachedExerciseRow,
       PrefetchHooks Function()
     >;
+typedef $$ActivityRowsTableCreateCompanionBuilder =
+    ActivityRowsCompanion Function({
+      required String id,
+      required ActivityType type,
+      required String title,
+      required DateTime startedAt,
+      required int movingSeconds,
+      required double distanceMeters,
+      required List<TrackPoint> route,
+      Value<int?> averageHeartRate,
+      Value<int?> maxHeartRate,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$ActivityRowsTableUpdateCompanionBuilder =
+    ActivityRowsCompanion Function({
+      Value<String> id,
+      Value<ActivityType> type,
+      Value<String> title,
+      Value<DateTime> startedAt,
+      Value<int> movingSeconds,
+      Value<double> distanceMeters,
+      Value<List<TrackPoint>> route,
+      Value<int?> averageHeartRate,
+      Value<int?> maxHeartRate,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$ActivityRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivityRowsTable> {
+  $$ActivityRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ActivityType, ActivityType, String> get type =>
+      $composableBuilder(
+        column: $table.type,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get movingSeconds => $composableBuilder(
+    column: $table.movingSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get distanceMeters => $composableBuilder(
+    column: $table.distanceMeters,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<TrackPoint>, List<TrackPoint>, String>
+  get route => $composableBuilder(
+    column: $table.route,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get averageHeartRate => $composableBuilder(
+    column: $table.averageHeartRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxHeartRate => $composableBuilder(
+    column: $table.maxHeartRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ActivityRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivityRowsTable> {
+  $$ActivityRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get movingSeconds => $composableBuilder(
+    column: $table.movingSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get distanceMeters => $composableBuilder(
+    column: $table.distanceMeters,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get route => $composableBuilder(
+    column: $table.route,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get averageHeartRate => $composableBuilder(
+    column: $table.averageHeartRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxHeartRate => $composableBuilder(
+    column: $table.maxHeartRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ActivityRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivityRowsTable> {
+  $$ActivityRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ActivityType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get movingSeconds => $composableBuilder(
+    column: $table.movingSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get distanceMeters => $composableBuilder(
+    column: $table.distanceMeters,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<TrackPoint>, String> get route =>
+      $composableBuilder(column: $table.route, builder: (column) => column);
+
+  GeneratedColumn<int> get averageHeartRate => $composableBuilder(
+    column: $table.averageHeartRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxHeartRate => $composableBuilder(
+    column: $table.maxHeartRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ActivityRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActivityRowsTable,
+          ActivityRow,
+          $$ActivityRowsTableFilterComposer,
+          $$ActivityRowsTableOrderingComposer,
+          $$ActivityRowsTableAnnotationComposer,
+          $$ActivityRowsTableCreateCompanionBuilder,
+          $$ActivityRowsTableUpdateCompanionBuilder,
+          (
+            ActivityRow,
+            BaseReferences<_$AppDatabase, $ActivityRowsTable, ActivityRow>,
+          ),
+          ActivityRow,
+          PrefetchHooks Function()
+        > {
+  $$ActivityRowsTableTableManager(_$AppDatabase db, $ActivityRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivityRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActivityRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActivityRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<ActivityType> type = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<int> movingSeconds = const Value.absent(),
+                Value<double> distanceMeters = const Value.absent(),
+                Value<List<TrackPoint>> route = const Value.absent(),
+                Value<int?> averageHeartRate = const Value.absent(),
+                Value<int?> maxHeartRate = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ActivityRowsCompanion(
+                id: id,
+                type: type,
+                title: title,
+                startedAt: startedAt,
+                movingSeconds: movingSeconds,
+                distanceMeters: distanceMeters,
+                route: route,
+                averageHeartRate: averageHeartRate,
+                maxHeartRate: maxHeartRate,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required ActivityType type,
+                required String title,
+                required DateTime startedAt,
+                required int movingSeconds,
+                required double distanceMeters,
+                required List<TrackPoint> route,
+                Value<int?> averageHeartRate = const Value.absent(),
+                Value<int?> maxHeartRate = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ActivityRowsCompanion.insert(
+                id: id,
+                type: type,
+                title: title,
+                startedAt: startedAt,
+                movingSeconds: movingSeconds,
+                distanceMeters: distanceMeters,
+                route: route,
+                averageHeartRate: averageHeartRate,
+                maxHeartRate: maxHeartRate,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ActivityRowsTable, ActivityRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ActivityRowsTable,
+                    ActivityRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ActivityRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActivityRowsTable,
+      ActivityRow,
+      $$ActivityRowsTableFilterComposer,
+      $$ActivityRowsTableOrderingComposer,
+      $$ActivityRowsTableAnnotationComposer,
+      $$ActivityRowsTableCreateCompanionBuilder,
+      $$ActivityRowsTableUpdateCompanionBuilder,
+      (
+        ActivityRow,
+        BaseReferences<_$AppDatabase, $ActivityRowsTable, ActivityRow>,
+      ),
+      ActivityRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3393,4 +4346,6 @@ class $AppDatabaseManager {
       $$SettingsRowsTableTableManager(_db, _db.settingsRows);
   $$CachedExerciseRowsTableTableManager get cachedExerciseRows =>
       $$CachedExerciseRowsTableTableManager(_db, _db.cachedExerciseRows);
+  $$ActivityRowsTableTableManager get activityRows =>
+      $$ActivityRowsTableTableManager(_db, _db.activityRows);
 }

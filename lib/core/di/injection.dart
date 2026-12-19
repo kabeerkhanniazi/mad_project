@@ -8,7 +8,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
+import '../../data/datasources/device/geolocator_location_service.dart';
 import '../../data/datasources/local/app_database.dart';
+import '../../data/repositories/drift_activities_repository.dart';
 import '../../data/repositories/drift_habits_repository.dart';
 import '../../data/repositories/drift_settings_repository.dart';
 import '../../data/repositories/drift_workouts_repository.dart';
@@ -16,11 +18,13 @@ import '../../data/datasources/local/exercise_cache_data_source.dart';
 import '../../data/datasources/remote/wger_remote_data_source.dart';
 import '../../data/repositories/exercise_repository_impl.dart';
 import '../../data/repositories/firebase_auth_repository.dart';
+import '../../domain/repositories/activities_repository.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/exercises_repository.dart';
 import '../../domain/repositories/habits_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/workouts_repository.dart';
+import '../../domain/services/location_service.dart';
 
 final getIt = GetIt.instance;
 
@@ -32,6 +36,7 @@ Future<void> configureDependencies({
   http.Client? httpClient,
   ExercisesRepository? exercisesRepository,
   AuthRepository? auth,
+  LocationService? location,
 }) async {
   await getIt.reset();
   getIt
@@ -48,6 +53,12 @@ Future<void> configureDependencies({
     )
     ..registerLazySingleton<HabitsRepository>(
       () => DriftHabitsRepository(getIt()),
+    )
+    ..registerLazySingleton<ActivitiesRepository>(
+      () => DriftActivitiesRepository(getIt()),
+    )
+    ..registerLazySingleton<LocationService>(
+      () => location ?? GeolocatorLocationService(),
     )
     ..registerLazySingleton<SettingsRepository>(
       () => DriftSettingsRepository(getIt()),

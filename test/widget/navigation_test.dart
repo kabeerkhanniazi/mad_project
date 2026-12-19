@@ -17,7 +17,7 @@ void main() {
       await a.back();
       await a.textTap('Show all habits');
       expect(find.text('Add habit'), findsOneWidget);
-      for (final i in [2, 3, 1, 0]) {
+      for (final i in [3, 4, 1, 0]) {
         await a.tap(find.byType(NavigationDestination).at(i));
         await a.tip('Settings');
         expect(find.text('Settings & profile'), findsOneWidget);

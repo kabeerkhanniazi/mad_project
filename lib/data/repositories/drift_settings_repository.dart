@@ -57,6 +57,7 @@ class DriftSettingsRepository implements SettingsRepository {
   @override
   Future<void> clearAllData() => _db.transaction(() async {
     await _db.delete(_db.workoutRows).go();
+    await _db.delete(_db.activityRows).go();
     await _db.delete(_db.habitCompletionRows).go();
     await _db.delete(_db.habitRows).go();
     await _db

@@ -11,6 +11,8 @@ import 'package:fitness_habit_tracker/app/router.dart';
 import 'package:fitness_habit_tracker/data/datasources/local/app_database.dart';
 import 'package:fitness_habit_tracker/domain/repositories/auth_repository.dart';
 import 'package:fitness_habit_tracker/domain/repositories/exercises_repository.dart';
+import 'package:fitness_habit_tracker/domain/services/location_service.dart';
+import 'package:fitness_habit_tracker/presentation/providers/activities_providers.dart';
 import 'package:fitness_habit_tracker/data/sample_data.dart';
 import 'package:fitness_habit_tracker/core/di/injection.dart';
 import 'package:fitness_habit_tracker/domain/entities/entities.dart';
@@ -111,6 +113,40 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> signOut() async => _set(null);
 }
 
+/// GPS without a phone: tests choose the permission answer and push fixes.
+class FakeLocationService implements LocationService {
+  LocationAccess access = LocationAccess.granted;
+
+  /// What the permission dialog answers.
+  LocationAccess afterRequest = LocationAccess.granted;
+  final fixes = StreamController<TrackPoint>.broadcast();
+  int requests = 0;
+
+  @override
+  Future<LocationAccess> check() async => access;
+
+  @override
+  Future<LocationAccess> request() async {
+    requests++;
+    return access = afterRequest;
+  }
+
+  @override
+  Stream<TrackPoint> track() => fixes.stream;
+
+  @override
+  Stream<TrackPoint> preview() => fixes.stream;
+
+  @override
+  Future<TrackPoint?> lastKnown() async => null;
+
+  @override
+  Future<void> openAppSettings() async {}
+
+  @override
+  Future<void> openLocationSettings() async {}
+}
+
 /// A fresh database in memory: nothing is written to disk.
 AppDatabase memoryDb() => AppDatabase.forTesting(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
@@ -148,11 +184,12 @@ Future<void> loadFonts() async {
 }
 
 class LabApp {
-  LabApp(this.tester, this.state, this.router, this.auth);
+  LabApp(this.tester, this.state, this.router, this.auth, this.location);
   final WidgetTester tester;
   final ProviderContainer state;
   final GoRouter router;
   final FakeAuthRepository auth;
+  final FakeLocationService location;
 
   static Future<LabApp> open(
     WidgetTester tester,
@@ -172,6 +209,7 @@ class LabApp {
     // simulate a restart. get_it hands it to every repository.
     final db = database ?? memoryDb();
     if (database == null) addTearDown(db.close);
+    final location = FakeLocationService();
     // Signed in by default, so the login guard lets every screen open.
     final auth = FakeAuthRepository(
       user: signedIn ? FakeAuthRepository.runner : null,
@@ -181,8 +219,12 @@ class LabApp {
       // No real network in tests; a test can pass its own fake instead.
       exercisesRepository: FakeExercisesRepository(),
       auth: auth,
+      location: location,
     );
-    final container = ProviderContainer(overrides: overrides);
+    final container = ProviderContainer(
+      // No map tiles: tests have no network.
+      overrides: [mapTilesProvider.overrideWithValue(false), ...overrides],
+    );
     final router = createRouter(initial: path);
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -196,7 +238,7 @@ class LabApp {
       router.dispose();
       container.dispose();
     });
-    return LabApp(tester, container, router, auth);
+    return LabApp(tester, container, router, auth, location);
   }
 
   Future<void> go(String path) async {

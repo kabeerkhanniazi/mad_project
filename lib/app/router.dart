@@ -14,6 +14,7 @@ import '../core/di/injection.dart';
 import '../domain/entities/entities.dart';
 import '../domain/repositories/auth_repository.dart';
 
+import '../presentation/screens/activity_detail_screen.dart';
 import '../presentation/screens/exercise_catalogue_screen.dart';
 import '../presentation/screens/exercise_detail_screen.dart';
 import '../presentation/screens/habit_editor_screen.dart';
@@ -21,6 +22,7 @@ import '../presentation/screens/habits_screen.dart';
 import '../presentation/screens/summary_screen.dart';
 import '../presentation/screens/login_screen.dart';
 import '../presentation/screens/progress_screen.dart';
+import '../presentation/screens/record_screen.dart';
 import '../presentation/screens/result_screen.dart';
 import '../presentation/screens/settings_screen.dart';
 import '../presentation/screens/steps_screen.dart';
@@ -157,6 +159,12 @@ GoRouter createRouter({String? initial, AuthRepository? auth}) {
         ),
       ),
       GoRoute(path: '/steps', builder: (c, s) => const StepsScreen()),
+      // Full screen, above the tabs, like Strava's recorder.
+      GoRoute(path: '/record', builder: (c, s) => const RecordScreen()),
+      GoRoute(
+        path: '/activities/:id',
+        builder: (c, s) => ActivityDetailScreen(id: s.pathParameters['id']!),
+      ),
       GoRoute(path: '/summary', builder: (c, s) => const WeeklySummaryScreen()),
       GoRoute(path: '/settings', builder: (c, s) => const SettingsScreen()),
 

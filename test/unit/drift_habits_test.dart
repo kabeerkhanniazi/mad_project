@@ -68,6 +68,7 @@ void main() {
     // Make the current schema look like version 2 left it: no cache table.
     final first = AppDatabase.forTesting(NativeDatabase(file));
     await first.customStatement('DROP TABLE cached_exercise_rows');
+    await first.customStatement('DROP TABLE activity_rows');
     await first.customStatement('PRAGMA user_version = 2');
     final workouts = (await first.select(first.workoutRows).get()).length;
     await first.close();

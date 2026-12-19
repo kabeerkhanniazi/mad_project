@@ -189,14 +189,14 @@ void main() {
         await a.tip('Settings');
       }
       await a.back();
-      await a.tap(find.byType(NavigationDestination).at(3));
+      await a.tap(find.byType(NavigationDestination).at(4));
       await a.textTap('This month');
       await a.textTap('This week');
       await a.textTap('Open weekly summary');
       await a.back();
       await a.tap(find.textContaining('Habits:').first);
       expect(find.text('Add habit'), findsOneWidget);
-      await a.tap(find.byType(NavigationDestination).at(3));
+      await a.tap(find.byType(NavigationDestination).at(4));
       await a.tap(find.textContaining('Workouts:').first);
       expect(find.text('History'), findsOneWidget);
       await a.tap(find.textContaining('Weekly target:'));

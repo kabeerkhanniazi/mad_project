@@ -110,6 +110,21 @@ String timeAgo(DateTime then, {DateTime? now}) {
   return '${plural(gap.inDays, 'day')} ago';
 }
 
+/// 2140 metres -> "2.14" (kilometres).
+String formatKm(double meters) => (meters / 1000).toStringAsFixed(2);
+
+/// Seconds per kilometre: 359 -> "5:59", null -> "--".
+String formatPace(int? secondsPerKm) => secondsPerKm == null
+    ? '--'
+    : '${secondsPerKm ~/ 60}:${(secondsPerKm % 60).toString().padLeft(2, '0')}';
+
+/// A stopwatch reading: "00:05", "12:48" or "1:02:03".
+String formatElapsed(Duration d) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  final h = d.inHours, m = d.inMinutes % 60, s = d.inSeconds % 60;
+  return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
+}
+
 /// plural(1, 'session') -> "1 session", plural(3, 'session') -> "3 sessions".
 String plural(int n, String one, [String? many]) =>
     '$n ${n == 1 ? one : (many ?? '${one}s')}';
