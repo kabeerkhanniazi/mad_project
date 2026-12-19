@@ -123,7 +123,7 @@ void main() {
     'Preferences, simulated steps, progress, week navigation and results',
     (t) async {
       final a = await LabApp.open(t, '/home');
-      await a.textTap('View weekly summary');
+      await a.textTap('This week');
       await a.tip('Later week');
       expect(find.text('This week so far'), findsOneWidget);
       for (int i = 0; i < 3; i++) {

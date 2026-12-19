@@ -18,6 +18,43 @@ const monthShort = [
   'Dec',
 ];
 
+const weekdayLong = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+const monthLong = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// "Saturday 19 December".
+String longDate(DateTime d) =>
+    '${weekdayLong[d.weekday - 1]} ${d.day} ${monthLong[d.month - 1]}';
+
+/// "Kabeer Khan" -> "KK", "Muzaffar" -> "M", "" -> "".
+String initials(String name) => name
+    .trim()
+    .split(RegExp(r'\s+'))
+    .where((w) => w.isNotEmpty)
+    .take(2)
+    .map((w) => w[0].toUpperCase())
+    .join();
+
 /// Today at midnight.
 DateTime today() {
   final now = DateTime.now();

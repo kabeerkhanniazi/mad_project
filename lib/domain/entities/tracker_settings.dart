@@ -29,6 +29,10 @@ class TrackerSettings {
 
   /// Minutes after midnight, 19 * 60 = 19:00.
   final int reminderMinutes;
+
+  /// The daily goal for the Active minutes ring. Fixed until Settings lets
+  /// the user change it.
+  int get activeMinutesGoal => 30;
 }
 
 /// The profile after "Clear demo data", and while the database loads.

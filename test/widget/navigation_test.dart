@@ -15,7 +15,7 @@ void main() {
       await a.textTap('6,300 steps');
       expect(find.text('Steps & goal'), findsOneWidget);
       await a.back();
-      await a.tap(find.textContaining('Habits:'));
+      await a.textTap('Show all habits');
       expect(find.text('Add habit'), findsOneWidget);
       for (final i in [2, 3, 1, 0]) {
         await a.tap(find.byType(NavigationDestination).at(i));

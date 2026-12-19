@@ -18,7 +18,7 @@ import '../presentation/screens/exercise_catalogue_screen.dart';
 import '../presentation/screens/exercise_detail_screen.dart';
 import '../presentation/screens/habit_editor_screen.dart';
 import '../presentation/screens/habits_screen.dart';
-import '../presentation/screens/home_screen.dart';
+import '../presentation/screens/summary_screen.dart';
 import '../presentation/screens/login_screen.dart';
 import '../presentation/screens/progress_screen.dart';
 import '../presentation/screens/result_screen.dart';
@@ -89,7 +89,7 @@ GoRouter createRouter({String? initial, AuthRepository? auth}) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
+              GoRoute(path: '/home', builder: (c, s) => const SummaryScreen()),
             ],
           ),
           StatefulShellBranch(

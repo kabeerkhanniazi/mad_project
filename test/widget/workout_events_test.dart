@@ -62,7 +62,7 @@ void main() {
       }
       expect(find.text('Track intervals'), findsNothing);
       await a.textTap('Undo');
-      await a.textTap('View all workouts');
+      await a.textTap('See all');
       await a.textTap('Favourites');
       expect(find.text('Track intervals'), findsOneWidget);
       expect(find.text('Push day'), findsNothing);

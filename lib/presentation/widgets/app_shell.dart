@@ -7,27 +7,34 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: shell,
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: shell.currentIndex,
-      onDestinationSelected: (index) =>
-          shell.goBranch(index, initialLocation: index == shell.currentIndex),
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label: 'Home',
+    bottomNavigationBar: DecoratedBox(
+      // The iOS tab bar's hairline.
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: Theme.of(context).dividerColor, width: 0.5),
         ),
-        NavigationDestination(
-          icon: Icon(Icons.fitness_center),
-          label: 'Workouts',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.check_circle_outline),
-          selectedIcon: Icon(Icons.check_circle),
-          label: 'Habits',
-        ),
-        NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Progress'),
-      ],
+      ),
+      child: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (index) =>
+            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.track_changes),
+            label: 'Summary',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.fitness_center),
+            label: 'Train',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.check_circle_outline),
+            selectedIcon: Icon(Icons.check_circle),
+            label: 'Habits',
+          ),
+          NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Progress'),
+        ],
+      ),
     ),
   );
 }

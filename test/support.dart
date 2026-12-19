@@ -119,6 +119,18 @@ AppDatabase memoryDb() => AppDatabase.forTesting(
 Future<void> loadFonts() async {
   final path =
       "${Platform.environment['FLUTTER_ROOT']!}/bin/cache/artifacts/material_fonts";
+  // Inter is the app's font; it ships in assets/fonts/Inter.
+  final inter = FontLoader('Inter');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    inter.addFont(
+      Future.value(
+        ByteData.sublistView(
+          File('assets/fonts/Inter/Inter-$weight.ttf').readAsBytesSync(),
+        ),
+      ),
+    );
+  }
+  await inter.load();
   for (final entry in {
     'Roboto': ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf'],
     'MaterialIcons': ['MaterialIcons-Regular.otf'],
