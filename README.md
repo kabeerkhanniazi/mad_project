@@ -1,5 +1,7 @@
 # Fitness and Habit Tracker
 
+[![CI](https://github.com/kabeerkhanniazi/mad_project/actions/workflows/ci.yml/badge.svg)](https://github.com/kabeerkhanniazi/mad_project/actions/workflows/ci.yml)
+
 **CS 442 · Mobile Application Development · Fall 2026**
 
 **Lab — Connect Your Data (Drift and the wger REST API)**

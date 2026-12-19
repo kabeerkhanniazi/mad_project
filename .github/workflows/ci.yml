@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['milestone-*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test with coverage
+        run: flutter test --coverage
+
+      # Generated files (*.g.dart, *.freezed.dart) are left out of the number.
+      - name: Check line coverage is at least 60%
+        run: |
+          awk -F: '
+            /^SF:/ { skip = ($2 ~ /\.(g|freezed)\.dart$/) }
+            /^LF:/ && !skip { total += $2 }
+            /^LH:/ && !skip { hit += $2 }
+            END {
+              pct = 100 * hit / total
+              printf "Line coverage: %.1f%% (%d of %d lines)\n", pct, hit, total
+              printf "### Line coverage: %.1f%% (%d of %d lines)\n", pct, hit, total >> ENVIRON["GITHUB_STEP_SUMMARY"]
+              if (pct < 60) { print "Coverage is below 60%"; exit 1 }
+            }' coverage/lcov.info
+
+      - name: Build the HTML coverage report
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lcov > /dev/null
+          lcov --remove coverage/lcov.info '*.g.dart' '*.freezed.dart' --output-file coverage/lcov.app.info --ignore-errors unused
+          genhtml coverage/lcov.app.info --output-directory coverage/html
+
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
