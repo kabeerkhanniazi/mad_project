@@ -172,6 +172,33 @@ void main() {
     expect(find.text('Bench press'), findsOneWidget);
   });
 
+  testWidgets('Catalogue offline with a saved copy: banner, then Retry', (
+    t,
+  ) async {
+    final api = FakeExercisesRepository(
+      savedAt: DateTime.now().subtract(const Duration(minutes: 10)),
+    );
+    final a = await LabApp.open(
+      t,
+      '/exercises',
+      overrides: [exercisesRepositoryProvider.overrideWithValue(api)],
+    );
+    expect(
+      find.text('Offline · showing exercises saved 10 min ago'),
+      findsOneWidget,
+    );
+    expect(find.text('Bench press'), findsOneWidget); // the saved list
+    api.savedAt = null; // the network is back
+    await a.tap(
+      find.descendant(
+        of: find.byKey(const Key('offline-banner')),
+        matching: find.text('Retry'),
+      ),
+    );
+    expect(find.byKey(const Key('offline-banner')), findsNothing);
+    expect(find.text('Bench press'), findsOneWidget);
+  });
+
   testWidgets('A wger exercise added to a workout keeps its name', (t) async {
     final db = memoryDb();
     addTearDown(db.close);

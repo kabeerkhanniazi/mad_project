@@ -1,0 +1,8 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # Nested Freezed models become plain maps, so the cache stores
+          # ordinary JSON.
+          explicit_to_json: true

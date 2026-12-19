@@ -20,15 +20,22 @@ export 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncValueX;
 /// The catalogue without a network: the 20 sample exercises, in name order.
 /// Set [error] to make every call fail like a broken connection.
 class FakeExercisesRepository implements ExercisesRepository {
-  FakeExercisesRepository({this.error});
+  FakeExercisesRepository({this.error, this.savedAt});
   ApiException? error;
+
+  /// Set to answer like the copy saved on the phone while offline.
+  DateTime? savedAt;
   int calls = 0;
 
   @override
-  Future<List<Exercise>> fetchAll() async {
+  Future<ExerciseCatalogue> fetchAll() async {
     calls++;
     if (error != null) throw error!;
-    return [...sampleExercises]..sort((a, b) => a.name.compareTo(b.name));
+    return ExerciseCatalogue(
+      [...sampleExercises]..sort((a, b) => a.name.compareTo(b.name)),
+      savedAt: savedAt,
+      offlineReason: savedAt == null ? null : 'No connection',
+    );
   }
 
   @override

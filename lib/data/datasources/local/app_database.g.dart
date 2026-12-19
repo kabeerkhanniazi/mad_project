@@ -1893,6 +1893,268 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
   }
 }
 
+class $CachedExerciseRowsTable extends CachedExerciseRows
+    with TableInfo<$CachedExerciseRowsTable, CachedExerciseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedExerciseRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _savedAtMeta = const VerificationMeta(
+    'savedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> savedAt = GeneratedColumn<DateTime>(
+    'saved_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, json, savedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_exercise_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedExerciseRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('saved_at')) {
+      context.handle(
+        _savedAtMeta,
+        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_savedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedExerciseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedExerciseRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      savedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}saved_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedExerciseRowsTable createAlias(String alias) {
+    return $CachedExerciseRowsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedExerciseRow extends DataClass
+    implements Insertable<CachedExerciseRow> {
+  final String id;
+
+  /// The record as the Freezed model wrote it (WgerExerciseInfo.toJson).
+  final String json;
+  final DateTime savedAt;
+  const CachedExerciseRow({
+    required this.id,
+    required this.json,
+    required this.savedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['json'] = Variable<String>(json);
+    map['saved_at'] = Variable<DateTime>(savedAt);
+    return map;
+  }
+
+  CachedExerciseRowsCompanion toCompanion(bool nullToAbsent) {
+    return CachedExerciseRowsCompanion(
+      id: Value(id),
+      json: Value(json),
+      savedAt: Value(savedAt),
+    );
+  }
+
+  factory CachedExerciseRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedExerciseRow(
+      id: serializer.fromJson<String>(json['id']),
+      json: serializer.fromJson<String>(json['json']),
+      savedAt: serializer.fromJson<DateTime>(json['savedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'json': serializer.toJson<String>(json),
+      'savedAt': serializer.toJson<DateTime>(savedAt),
+    };
+  }
+
+  CachedExerciseRow copyWith({String? id, String? json, DateTime? savedAt}) =>
+      CachedExerciseRow(
+        id: id ?? this.id,
+        json: json ?? this.json,
+        savedAt: savedAt ?? this.savedAt,
+      );
+  CachedExerciseRow copyWithCompanion(CachedExerciseRowsCompanion data) {
+    return CachedExerciseRow(
+      id: data.id.present ? data.id.value : this.id,
+      json: data.json.present ? data.json.value : this.json,
+      savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedExerciseRow(')
+          ..write('id: $id, ')
+          ..write('json: $json, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, json, savedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedExerciseRow &&
+          other.id == this.id &&
+          other.json == this.json &&
+          other.savedAt == this.savedAt);
+}
+
+class CachedExerciseRowsCompanion extends UpdateCompanion<CachedExerciseRow> {
+  final Value<String> id;
+  final Value<String> json;
+  final Value<DateTime> savedAt;
+  final Value<int> rowid;
+  const CachedExerciseRowsCompanion({
+    this.id = const Value.absent(),
+    this.json = const Value.absent(),
+    this.savedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedExerciseRowsCompanion.insert({
+    required String id,
+    required String json,
+    required DateTime savedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       json = Value(json),
+       savedAt = Value(savedAt);
+  static Insertable<CachedExerciseRow> custom({
+    Expression<String>? id,
+    Expression<String>? json,
+    Expression<DateTime>? savedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (json != null) 'json': json,
+      if (savedAt != null) 'saved_at': savedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedExerciseRowsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? json,
+    Value<DateTime>? savedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedExerciseRowsCompanion(
+      id: id ?? this.id,
+      json: json ?? this.json,
+      savedAt: savedAt ?? this.savedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (savedAt.present) {
+      map['saved_at'] = Variable<DateTime>(savedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedExerciseRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('json: $json, ')
+          ..write('savedAt: $savedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1901,6 +2163,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HabitCompletionRowsTable habitCompletionRows =
       $HabitCompletionRowsTable(this);
   late final $SettingsRowsTable settingsRows = $SettingsRowsTable(this);
+  late final $CachedExerciseRowsTable cachedExerciseRows =
+      $CachedExerciseRowsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1910,6 +2174,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     habitRows,
     habitCompletionRows,
     settingsRows,
+    cachedExerciseRows,
   ];
 }
 
@@ -2928,6 +3193,192 @@ typedef $$SettingsRowsTableProcessedTableManager =
       SettingsRow,
       PrefetchHooks Function()
     >;
+typedef $$CachedExerciseRowsTableCreateCompanionBuilder =
+    CachedExerciseRowsCompanion Function({
+      required String id,
+      required String json,
+      required DateTime savedAt,
+      Value<int> rowid,
+    });
+typedef $$CachedExerciseRowsTableUpdateCompanionBuilder =
+    CachedExerciseRowsCompanion Function({
+      Value<String> id,
+      Value<String> json,
+      Value<DateTime> savedAt,
+      Value<int> rowid,
+    });
+
+class $$CachedExerciseRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedExerciseRowsTable> {
+  $$CachedExerciseRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedExerciseRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedExerciseRowsTable> {
+  $$CachedExerciseRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedExerciseRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedExerciseRowsTable> {
+  $$CachedExerciseRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => column);
+}
+
+class $$CachedExerciseRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedExerciseRowsTable,
+          CachedExerciseRow,
+          $$CachedExerciseRowsTableFilterComposer,
+          $$CachedExerciseRowsTableOrderingComposer,
+          $$CachedExerciseRowsTableAnnotationComposer,
+          $$CachedExerciseRowsTableCreateCompanionBuilder,
+          $$CachedExerciseRowsTableUpdateCompanionBuilder,
+          (
+            CachedExerciseRow,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedExerciseRowsTable,
+              CachedExerciseRow
+            >,
+          ),
+          CachedExerciseRow,
+          PrefetchHooks Function()
+        > {
+  $$CachedExerciseRowsTableTableManager(
+    _$AppDatabase db,
+    $CachedExerciseRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedExerciseRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedExerciseRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedExerciseRowsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<DateTime> savedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedExerciseRowsCompanion(
+                id: id,
+                json: json,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String json,
+                required DateTime savedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedExerciseRowsCompanion.insert(
+                id: id,
+                json: json,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CachedExerciseRowsTable, CachedExerciseRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CachedExerciseRowsTable,
+                    CachedExerciseRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedExerciseRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedExerciseRowsTable,
+      CachedExerciseRow,
+      $$CachedExerciseRowsTableFilterComposer,
+      $$CachedExerciseRowsTableOrderingComposer,
+      $$CachedExerciseRowsTableAnnotationComposer,
+      $$CachedExerciseRowsTableCreateCompanionBuilder,
+      $$CachedExerciseRowsTableUpdateCompanionBuilder,
+      (
+        CachedExerciseRow,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedExerciseRowsTable,
+          CachedExerciseRow
+        >,
+      ),
+      CachedExerciseRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2940,4 +3391,6 @@ class $AppDatabaseManager {
       $$HabitCompletionRowsTableTableManager(_db, _db.habitCompletionRows);
   $$SettingsRowsTableTableManager get settingsRows =>
       $$SettingsRowsTableTableManager(_db, _db.settingsRows);
+  $$CachedExerciseRowsTableTableManager get cachedExerciseRows =>
+      $$CachedExerciseRowsTableTableManager(_db, _db.cachedExerciseRows);
 }

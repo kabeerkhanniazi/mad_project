@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +59,24 @@ void main() {
     final log = await repo.watch().first;
     expect(log.habits, isEmpty);
     expect(log.completions, isEmpty);
+  });
+
+  test('A version 2 database file gains the catalogue cache', () async {
+    final dir = Directory.systemTemp.createTempSync('fitness_v2_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/fitness_db.sqlite');
+    // Make the current schema look like version 2 left it: no cache table.
+    final first = AppDatabase.forTesting(NativeDatabase(file));
+    await first.customStatement('DROP TABLE cached_exercise_rows');
+    await first.customStatement('PRAGMA user_version = 2');
+    final workouts = (await first.select(first.workoutRows).get()).length;
+    await first.close();
+    // Opening it again runs the 2 -> 3 migration and keeps the records.
+    final second = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(second.close);
+    expect(await second.select(second.cachedExerciseRows).get(), isEmpty);
+    expect(await second.select(second.workoutRows).get(), hasLength(workouts));
+    expect(workouts, greaterThan(0));
   });
 
   test('A version 1 database file upgrades and keeps its habits', () async {

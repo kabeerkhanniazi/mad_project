@@ -10,6 +10,7 @@ import '../../app/spacing.dart';
 import '../providers/exercises_providers.dart';
 import '../../domain/entities/entities.dart';
 import '../widgets/exercise_icon.dart';
+import '../widgets/offline_banner.dart';
 import '../widgets/app_card.dart';
 import '../widgets/image_placeholder.dart';
 import '../widgets/screen_body.dart';
@@ -74,11 +75,15 @@ class _ExerciseCatalogueScreenState
     );
   }
 
+  void _retry() => ref.read(exerciseCatalogueProvider.notifier).refresh();
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final async = ref.watch(exercisesProvider); // loading, error or data
-    final all = async.valueOrNull ?? const <Exercise>[];
+    // Loading, error, or the catalogue (online or the saved copy).
+    final async = ref.watch(exerciseCatalogueProvider);
+    final catalogue = async.valueOrNull;
+    final all = catalogue?.exercises ?? const <Exercise>[];
     final results = _filter(all);
     // The filter menus offer what the server actually returned.
     final equipment = {for (final e in all) ...e.equipment}.toList()..sort();
@@ -132,11 +137,17 @@ class _ExerciseCatalogueScreenState
               onPressed: () => setState(() => _gridOverride = !grid),
             ),
           ),
+          if (catalogue != null && catalogue.isOffline)
+            OfflineBanner(
+              what: 'exercises',
+              savedAt: catalogue.savedAt!,
+              onRetry: _retry,
+            ),
           if (async.hasError)
             LoadErrorView(
               what: 'exercises',
               error: async.error!,
-              onRetry: () => ref.invalidate(exercisesProvider),
+              onRetry: _retry,
             )
           else if (!async.hasValue)
             const LoadingView(label: 'Loading exercises')

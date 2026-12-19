@@ -10,7 +10,9 @@ import '../../data/datasources/local/app_database.dart';
 import '../../data/repositories/drift_habits_repository.dart';
 import '../../data/repositories/drift_settings_repository.dart';
 import '../../data/repositories/drift_workouts_repository.dart';
-import '../../data/repositories/rest_exercises_repository.dart';
+import '../../data/datasources/local/exercise_cache_data_source.dart';
+import '../../data/datasources/remote/wger_remote_data_source.dart';
+import '../../data/repositories/exercise_repository_impl.dart';
 import '../../domain/repositories/exercises_repository.dart';
 import '../../domain/repositories/habits_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
@@ -45,7 +47,13 @@ Future<void> configureDependencies({
     ..registerLazySingleton<SettingsRepository>(
       () => DriftSettingsRepository(getIt()),
     )
+    ..registerLazySingleton<WgerRemoteDataSource>(
+      () => WgerRemoteDataSource(getIt()),
+    )
+    ..registerLazySingleton<ExerciseCacheDataSource>(
+      () => ExerciseCacheDataSource(getIt()),
+    )
     ..registerLazySingleton<ExercisesRepository>(
-      () => exercisesRepository ?? RestExercisesRepository(getIt()),
+      () => exercisesRepository ?? ExerciseRepositoryImpl(getIt(), getIt()),
     );
 }

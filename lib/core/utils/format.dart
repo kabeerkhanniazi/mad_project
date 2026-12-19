@@ -64,6 +64,15 @@ String formatClock(int seconds) {
       '${two(seconds % 60)}';
 }
 
+/// "just now", "10 min ago", "3 h ago" or "2 days ago".
+String timeAgo(DateTime then, {DateTime? now}) {
+  final gap = (now ?? DateTime.now()).difference(then);
+  if (gap.inMinutes < 1) return 'just now';
+  if (gap.inMinutes < 60) return '${gap.inMinutes} min ago';
+  if (gap.inHours < 24) return '${gap.inHours} h ago';
+  return '${plural(gap.inDays, 'day')} ago';
+}
+
 /// plural(1, 'session') -> "1 session", plural(3, 'session') -> "3 sessions".
 String plural(int n, String one, [String? many]) =>
     '$n ${n == 1 ? one : (many ?? '${one}s')}';

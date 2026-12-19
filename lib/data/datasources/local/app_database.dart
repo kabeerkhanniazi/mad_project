@@ -134,8 +134,27 @@ class WeekdaysConverter extends TypeConverter<Set<int>, String> {
 
 // =================================================================== database
 
+/// The offline copy of the wger catalogue: one row per exercise.
+@DataClassName('CachedExerciseRow')
+class CachedExerciseRows extends Table {
+  TextColumn get id => text()();
+
+  /// The record as the Freezed model wrote it (WgerExerciseInfo.toJson).
+  TextColumn get json => text()();
+  DateTimeColumn get savedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
-  tables: [WorkoutRows, HabitRows, HabitCompletionRows, SettingsRows],
+  tables: [
+    WorkoutRows,
+    HabitRows,
+    HabitCompletionRows,
+    SettingsRows,
+    CachedExerciseRows,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -145,7 +164,8 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   // 1: first release. 2: habit_rows.position (habit list order).
-  int get schemaVersion => 2;
+  // 3: cached_exercise_rows (the catalogue offline).
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -157,6 +177,7 @@ class AppDatabase extends _$AppDatabase {
     // column. Existing habits get position 0 and keep their id order.
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(habitRows, habitRows.position);
+      if (from < 3) await m.createTable(cachedExerciseRows);
     },
   );
 
