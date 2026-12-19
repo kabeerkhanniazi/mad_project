@@ -51,6 +51,11 @@ key.properties
 .env
 .env.*
 *service-account*.json
+# Firebase app config holds an API key: it stays on your own computer
+google-services.json
+GoogleService-Info.plist
+lib/firebase_options.dart
+firebase-debug.log
 *.sqlite
 *.sqlite3
 *.db
