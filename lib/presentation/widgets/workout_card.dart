@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/spacing.dart';
-import '../../data/sample_data.dart';
-import '../../data/workouts.dart';
-import '../../data/workouts_repository.dart';
+import '../../domain/entities/entities.dart';
+import '../providers/workouts_providers.dart';
+import '../../domain/repositories/workouts_repository.dart';
 import 'app_card.dart';
 import 'app_shell.dart';
 

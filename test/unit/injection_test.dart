@@ -1,0 +1,43 @@
+import 'package:fitness_habit_tracker/core/di/injection.dart';
+import 'package:fitness_habit_tracker/data/datasources/local/app_database.dart';
+import 'package:fitness_habit_tracker/data/repositories/drift_habits_repository.dart';
+import 'package:fitness_habit_tracker/data/repositories/drift_settings_repository.dart';
+import 'package:fitness_habit_tracker/data/repositories/drift_workouts_repository.dart';
+import 'package:fitness_habit_tracker/domain/repositories/exercises_repository.dart';
+import 'package:fitness_habit_tracker/domain/repositories/habits_repository.dart';
+import 'package:fitness_habit_tracker/domain/repositories/settings_repository.dart';
+import 'package:fitness_habit_tracker/domain/repositories/workouts_repository.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support.dart';
+
+void main() {
+  test('get_it gives each contract its Drift implementation', () async {
+    final db = memoryDb();
+    addTearDown(db.close);
+    await configureDependencies(
+      database: db,
+      exercisesRepository: FakeExercisesRepository(),
+    );
+
+    expect(identical(getIt<AppDatabase>(), db), isTrue);
+    expect(getIt<WorkoutsRepository>(), isA<DriftWorkoutsRepository>());
+    expect(getIt<HabitsRepository>(), isA<DriftHabitsRepository>());
+    expect(getIt<SettingsRepository>(), isA<DriftSettingsRepository>());
+    expect(getIt<ExercisesRepository>(), isA<FakeExercisesRepository>());
+    // Lazy singletons: every screen shares one repository.
+    expect(
+      identical(getIt<WorkoutsRepository>(), getIt<WorkoutsRepository>()),
+      isTrue,
+    );
+  });
+
+  test('configuring again replaces the old registrations', () async {
+    final first = memoryDb(), second = memoryDb();
+    addTearDown(first.close);
+    addTearDown(second.close);
+    await configureDependencies(database: first);
+    await configureDependencies(database: second);
+    expect(identical(getIt<AppDatabase>(), second), isTrue);
+  });
+}

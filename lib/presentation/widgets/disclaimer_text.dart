@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/sample_data.dart';
+const disclaimer =
+    'For fitness tracking and motivation only. '
+    'This app does not provide medical advice.';
 
 class DisclaimerText extends StatelessWidget {
   const DisclaimerText({super.key, this.textAlign});

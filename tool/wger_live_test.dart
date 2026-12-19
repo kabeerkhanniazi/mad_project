@@ -2,7 +2,7 @@
 // Run with: flutter test tool/wger_live_test.dart
 // (The normal `flutter test` uses a fake catalogue and stays offline.)
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fitness_habit_tracker/data/api/rest_exercises_repository.dart';
+import 'package:fitness_habit_tracker/data/repositories/rest_exercises_repository.dart';
 import 'package:http/http.dart' as http;
 
 void main() {

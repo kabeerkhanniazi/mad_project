@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/format.dart';
+import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
 
 typedef StepBar = ({String label, int? steps});

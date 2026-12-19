@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/format.dart';
+import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
-import '../../data/settings.dart';
-import '../../data/summaries.dart';
+import '../providers/settings_providers.dart';
+import '../providers/summary_providers.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/primary_button.dart';

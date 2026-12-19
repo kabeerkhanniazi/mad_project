@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/spacing.dart';
-import '../../data/settings.dart';
+import '../providers/settings_providers.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/disclaimer_text.dart';
 import '../widgets/primary_button.dart';

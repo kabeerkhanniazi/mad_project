@@ -1,38 +1,10 @@
-/// Seed records and immutable models for the in-memory lab.
+/// Seed records for the first launch, and the offline catalogue the tests use.
 library;
 
-import 'package:material_ui/material_ui.dart';
-
-import '../app/format.dart';
+import '../core/utils/format.dart';
+import '../domain/entities/entities.dart';
 
 // =================================================================== profile
-
-class TrackerSettings {
-  const TrackerSettings({
-    required this.name,
-    required this.email,
-    required this.stepGoal,
-    required this.weeklyWorkoutTarget,
-    required this.dailyReminder,
-    required this.reminderMinutes,
-    this.tracking = true,
-    this.theme = ThemeMode.system,
-    this.hasSampleSteps = true,
-  });
-
-  final String name;
-  final String email;
-  final bool tracking, hasSampleSteps;
-  final ThemeMode theme;
-  int? stepsOnDay(int day) =>
-      hasSampleSteps && (tracking || day != 0) ? stepsOn(day) : null;
-  final int stepGoal;
-  final int weeklyWorkoutTarget;
-  final bool dailyReminder;
-
-  /// Minutes after midnight, 19 * 60 = 19:00.
-  final int reminderMinutes;
-}
 
 const sampleProfile = TrackerSettings(
   name: 'Sara Ahmed',
@@ -43,86 +15,7 @@ const sampleProfile = TrackerSettings(
   reminderMinutes: 19 * 60,
 );
 
-/// The profile after "Clear demo data", and while the database loads.
-const clearedSettings = TrackerSettings(
-  name: '',
-  email: '',
-  stepGoal: 8000,
-  weeklyWorkoutTarget: 3,
-  dailyReminder: false,
-  reminderMinutes: 1140,
-  tracking: false,
-  hasSampleSteps: false,
-);
-
-const disclaimer =
-    'For fitness tracking and motivation only. '
-    'This app does not provide medical advice.';
-
 // ================================================================= exercises
-
-class Exercise {
-  const Exercise({
-    required this.id,
-    required this.name,
-    required this.category,
-    required this.equipment,
-    required this.muscles,
-    required this.description,
-    this.imageUrl,
-    this.source = 'A built-in example for the CS 442 lab.',
-  });
-
-  final String id;
-  final String name;
-  final String category;
-  final List<String> equipment;
-  final List<String> muscles;
-  final String description;
-
-  /// A picture from the API, or null to show the category icon instead.
-  final String? imageUrl;
-
-  /// Where the record comes from, shown by "View source".
-  final String source;
-
-  String get subtitle =>
-      equipment.isEmpty ? category : '$category | ${equipment.join(', ')}';
-
-  IconData get icon => categoryIcons[category] ?? Icons.fitness_center;
-}
-
-const exerciseCategories = [
-  'Chest',
-  'Back',
-  'Legs',
-  'Shoulders',
-  'Arms',
-  'Abs',
-  'Cardio',
-];
-
-const exerciseEquipment = [
-  'Barbell',
-  'Dumbbell',
-  'Kettlebell',
-  'Bench',
-  'Machine',
-  'Pull-up bar',
-  'Jump rope',
-  'Bodyweight',
-];
-
-const categoryIcons = <String, IconData>{
-  'Chest': Icons.fitness_center,
-  'Back': Icons.rowing,
-  'Legs': Icons.directions_walk,
-  'Shoulders': Icons.accessibility_new,
-  'Arms': Icons.sports_gymnastics,
-  'Abs': Icons.self_improvement,
-  'Cardio': Icons.directions_run,
-  'Calves': Icons.directions_walk,
-};
 
 const sampleExercises = <Exercise>[
   Exercise(
@@ -340,87 +233,6 @@ Exercise? exerciseById(String id) {
 
 // ================================================================== workouts
 
-enum WorkoutType { strength, timed }
-
-/// One row in an exercise: reps, optional weight, and whether it was done.
-class ExerciseSet {
-  const ExerciseSet(this.reps, [this.kg, this.done = true]);
-
-  final int reps;
-
-  /// Null for bodyweight exercises.
-  final double? kg;
-  final bool done;
-}
-
-class WorkoutExercise {
-  const WorkoutExercise(this.exerciseId, this.name, this.sets);
-
-  /// The catalogue id ('manual' for an exercise typed by the user).
-  final String exerciseId;
-
-  /// Copied when the exercise is added, so a saved workout still shows its
-  /// exercise names when the catalogue (the wger API) is not reachable.
-  final String name;
-  final List<ExerciseSet> sets;
-}
-
-class Workout {
-  const Workout({
-    required this.id,
-    required this.title,
-    required this.date,
-    required this.startMinutes,
-    required this.minutes,
-    required this.createdAt,
-    this.type = WorkoutType.strength,
-    this.exercises = const [],
-    this.favourite = false,
-  });
-
-  final String id;
-  final String title;
-
-  /// The calendar day of the workout. Stored as a real date, so "Today"
-  /// becomes "Yesterday" by itself after midnight.
-  final DateTime date;
-
-  /// When the record was saved. Lists show the newest first.
-  final DateTime createdAt;
-
-  /// Start time, minutes after midnight.
-  final int startMinutes;
-  final int minutes;
-  final WorkoutType type;
-  final List<WorkoutExercise> exercises;
-
-  final bool favourite;
-
-  /// 0 for today, 1 for yesterday, and so on.
-  int get daysAgo => calendarDaysAgo(date);
-
-  Workout copyWith({String? id, bool? favourite, DateTime? createdAt}) =>
-      Workout(
-        id: id ?? this.id,
-        title: title,
-        date: date,
-        startMinutes: startMinutes,
-        minutes: minutes,
-        createdAt: createdAt ?? this.createdAt,
-        type: type,
-        exercises: exercises,
-        favourite: favourite ?? this.favourite,
-      );
-
-  String get description => [
-    dayLabel(daysAgo),
-    if (minutes > 0) '$minutes min',
-    type == WorkoutType.timed
-        ? 'Timed activity'
-        : plural(exercises.length, 'exercise'),
-  ].join(' | ');
-}
-
 /// Looks up the sample exercise name once, when the sample is built.
 WorkoutExercise _sample(String id, List<ExerciseSet> sets) =>
     WorkoutExercise(id, exerciseById(id)!.name, sets);
@@ -563,34 +375,6 @@ List<Workout> get sampleWorkouts {
 
 // ==================================================================== habits
 
-class Habit {
-  const Habit({
-    required this.id,
-    required this.name,
-    required this.weekdays,
-    required this.since,
-    this.archived = false,
-    this.reminderMinutes,
-  });
-
-  final String id;
-  final String name;
-
-  /// 1 = Monday ... 7 = Sunday, like DateTime.weekday.
-  final Set<int> weekdays;
-
-  /// The first day the habit counts. A real date, so streaks stay correct.
-  final DateTime since;
-
-  int get sinceDaysAgo => calendarDaysAgo(since);
-  final bool archived;
-
-  /// Reminder time in minutes after midnight, or null for no reminder.
-  final int? reminderMinutes;
-
-  bool isScheduledOn(DateTime day) => weekdays.contains(day.weekday);
-}
-
 /// Built when called. Every sample habit started 28 days before seeding.
 List<Habit> get sampleHabits {
   final since = dateDaysAgo(28);
@@ -667,64 +451,3 @@ const sampleCompletions = <String>{
   'h3@6',
   'h6@6',
 };
-
-/// Ready-made habits on the "Fitness template" tab of the habit editor.
-const fitnessHabitTemplates = <({String name, Set<int> weekdays})>[
-  (name: 'Stretch for 10 minutes', weekdays: {1, 2, 3, 4, 5, 6, 7}),
-  (name: 'Walk outside', weekdays: {1, 2, 3, 4, 5, 6, 7}),
-  (name: 'Drink water with every meal', weekdays: {1, 2, 3, 4, 5, 6, 7}),
-  (name: 'Strength session', weekdays: {1, 3, 5}),
-  (name: 'Take the stairs', weekdays: {1, 2, 3, 4, 5}),
-  (name: 'Be in bed by 23:00', weekdays: {1, 2, 3, 4, 7}),
-];
-
-// ===================================================================== steps
-
-/// Steps per day. Index 0 is today, 1 is yesterday, and so on.
-/// Null means the phone did not record that day ("not tracked").
-const sampleStepsByDaysAgo = <int?>[
-  6300, 9120, 8480, 10450, 7480, null, 8230, 5120, 8890, 9340, //
-  null, null, 7210, 8640, 11020, 6480, 8120, 9900, 4300, 8010, //
-  7700, null, 8600, 5900,
-];
-
-int? stepsOn(int daysAgo) =>
-    daysAgo >= 0 && daysAgo < sampleStepsByDaysAgo.length
-    ? sampleStepsByDaysAgo[daysAgo]
-    : null;
-
-// ============================================================== summaries
-
-/// Totals for one week or month.
-class PeriodSummary {
-  const PeriodSummary({
-    required this.workouts,
-    required this.workoutTarget,
-    required this.minutes,
-    required this.steps,
-    required this.trackedDays,
-    required this.days,
-    required this.goalMetDays,
-    required this.habitsDone,
-    required this.habitsDue,
-  });
-
-  final int workouts;
-  final int workoutTarget;
-  final int minutes;
-  final int steps;
-  final int trackedDays;
-
-  /// Days in the period up to today.
-  final int days;
-  final int goalMetDays;
-  final int habitsDone;
-  final int habitsDue;
-
-  int? get habitPercent =>
-      habitsDue == 0 ? null : (habitsDone * 100 / habitsDue).round();
-
-  bool get targetMet => workouts >= workoutTarget;
-
-  bool get isEmpty => workouts == 0 && trackedDays == 0 && habitsDone == 0;
-}

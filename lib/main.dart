@@ -4,9 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import 'app/router.dart';
 import 'app/theme.dart';
-import 'data/settings.dart';
+import 'core/di/injection.dart';
+import 'presentation/providers/settings_providers.dart';
 
-void main() => runApp(const ProviderScope(child: MyApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await configureDependencies();
+  runApp(const ProviderScope(child: MyApp()));
+}
 
 class MyApp extends ConsumerWidget {
   const MyApp({super.key, this.router});

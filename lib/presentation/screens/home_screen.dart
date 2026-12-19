@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/format.dart';
+import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
-import '../../data/habits.dart';
-import '../../data/settings.dart';
-import '../../data/summaries.dart';
-import '../../data/workouts.dart';
+import '../providers/habits_providers.dart';
+import '../providers/settings_providers.dart';
+import '../providers/summary_providers.dart';
+import '../providers/workouts_providers.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/primary_button.dart';
@@ -15,6 +15,7 @@ import '../widgets/screen_body.dart';
 import '../widgets/section_title.dart';
 import '../widgets/status_view.dart';
 import '../widgets/workout_card.dart';
+import '../../domain/entities/entities.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});

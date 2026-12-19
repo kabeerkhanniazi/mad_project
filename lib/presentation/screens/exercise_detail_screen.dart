@@ -8,8 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/spacing.dart';
-import '../../data/exercises.dart';
-import '../../data/sample_data.dart';
+import '../providers/exercises_providers.dart';
+import '../../domain/entities/entities.dart';
+import '../widgets/exercise_icon.dart';
 import '../widgets/image_placeholder.dart';
 import '../widgets/info_row.dart';
 import '../widgets/primary_button.dart';

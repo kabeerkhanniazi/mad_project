@@ -6,10 +6,10 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/format.dart';
+import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
-import '../../data/habits.dart';
-import '../../data/sample_data.dart';
+import '../providers/habits_providers.dart';
+import '../../domain/entities/entities.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/screen_body.dart';

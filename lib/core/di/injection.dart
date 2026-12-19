@@ -1,0 +1,51 @@
+/// get_it is the one place that decides which class implements each
+/// contract. Screens never build a repository themselves: Riverpod providers
+/// ask get_it, so swapping Drift for Firestore is a change in this file.
+library;
+
+import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
+
+import '../../data/datasources/local/app_database.dart';
+import '../../data/repositories/drift_habits_repository.dart';
+import '../../data/repositories/drift_settings_repository.dart';
+import '../../data/repositories/drift_workouts_repository.dart';
+import '../../data/repositories/rest_exercises_repository.dart';
+import '../../domain/repositories/exercises_repository.dart';
+import '../../domain/repositories/habits_repository.dart';
+import '../../domain/repositories/settings_repository.dart';
+import '../../domain/repositories/workouts_repository.dart';
+
+final getIt = GetIt.instance;
+
+/// Registers everything once, in main(). Tests call it again with an
+/// in-memory [database] and fakes, so no test touches the disk or network.
+/// Objects passed in belong to the caller, so a reset does not close them.
+Future<void> configureDependencies({
+  AppDatabase? database,
+  http.Client? httpClient,
+  ExercisesRepository? exercisesRepository,
+}) async {
+  await getIt.reset();
+  getIt
+    ..registerLazySingleton<AppDatabase>(
+      () => database ?? AppDatabase(),
+      dispose: database == null ? (db) => db.close() : null,
+    )
+    ..registerLazySingleton<http.Client>(
+      () => httpClient ?? http.Client(),
+      dispose: httpClient == null ? (c) => c.close() : null,
+    )
+    ..registerLazySingleton<WorkoutsRepository>(
+      () => DriftWorkoutsRepository(getIt()),
+    )
+    ..registerLazySingleton<HabitsRepository>(
+      () => DriftHabitsRepository(getIt()),
+    )
+    ..registerLazySingleton<SettingsRepository>(
+      () => DriftSettingsRepository(getIt()),
+    )
+    ..registerLazySingleton<ExercisesRepository>(
+      () => exercisesRepository ?? RestExercisesRepository(getIt()),
+    );
+}

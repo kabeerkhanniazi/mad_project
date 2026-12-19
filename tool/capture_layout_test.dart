@@ -14,12 +14,13 @@ import 'package:flutter/rendering.dart';
 import '../test/support.dart' show FakeExercisesRepository, loadFonts, memoryDb;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fitness_habit_tracker/app/router.dart';
-import 'package:fitness_habit_tracker/data/db/app_database.dart';
-import 'package:fitness_habit_tracker/data/exercises.dart';
-import 'package:fitness_habit_tracker/data/exercises_repository.dart';
-import 'package:fitness_habit_tracker/data/sample_data.dart';
-import 'package:fitness_habit_tracker/data/workouts.dart';
-import 'package:fitness_habit_tracker/data/workouts_repository.dart';
+import 'package:fitness_habit_tracker/data/datasources/local/app_database.dart';
+import 'package:fitness_habit_tracker/presentation/providers/exercises_providers.dart';
+import 'package:fitness_habit_tracker/domain/repositories/exercises_repository.dart';
+import 'package:fitness_habit_tracker/presentation/providers/workouts_providers.dart';
+import 'package:fitness_habit_tracker/domain/repositories/workouts_repository.dart';
+import 'package:fitness_habit_tracker/core/di/injection.dart';
+import 'package:fitness_habit_tracker/domain/entities/entities.dart';
 import 'package:fitness_habit_tracker/main.dart';
 
 /// A read that never answers, to picture the loading state.
@@ -56,7 +57,13 @@ void main() {
   setUpAll(loadFonts);
 
   late AppDatabase db;
-  setUp(() => db = memoryDb());
+  setUp(() async {
+    db = memoryDb();
+    await configureDependencies(
+      database: db,
+      exercisesRepository: FakeExercisesRepository(),
+    );
+  });
   tearDown(() => db.close());
 
   Widget app(
@@ -66,13 +73,7 @@ void main() {
   ]) => RepaintBoundary(
     key: capture,
     child: ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-        exercisesRepositoryProvider.overrideWithValue(
-          FakeExercisesRepository(),
-        ),
-        ...extra,
-      ],
+      overrides: extra,
       child: MyApp(router: createRouter(initial: path)),
     ),
   );

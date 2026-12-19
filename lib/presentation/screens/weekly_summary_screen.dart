@@ -5,10 +5,10 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/format.dart';
+import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
-import '../../data/sample_data.dart';
-import '../../data/summaries.dart';
+import '../../domain/entities/entities.dart';
+import '../providers/summary_providers.dart';
 import '../widgets/app_card.dart';
 import '../widgets/screen_body.dart';
 import '../widgets/section_title.dart';

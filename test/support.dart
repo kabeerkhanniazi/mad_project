@@ -7,10 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:fitness_habit_tracker/app/router.dart';
-import 'package:fitness_habit_tracker/data/db/app_database.dart';
-import 'package:fitness_habit_tracker/data/exercises.dart';
-import 'package:fitness_habit_tracker/data/exercises_repository.dart';
+import 'package:fitness_habit_tracker/data/datasources/local/app_database.dart';
+import 'package:fitness_habit_tracker/domain/repositories/exercises_repository.dart';
 import 'package:fitness_habit_tracker/data/sample_data.dart';
+import 'package:fitness_habit_tracker/core/di/injection.dart';
+import 'package:fitness_habit_tracker/domain/entities/entities.dart';
 import 'package:fitness_habit_tracker/main.dart';
 
 // Tests read provider values with .requireValue (an AsyncValue extension).
@@ -82,19 +83,15 @@ class LabApp {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     // A fresh in-memory database per app, unless a test shares one to
-    // simulate a restart.
+    // simulate a restart. get_it hands it to every repository.
     final db = database ?? memoryDb();
     if (database == null) addTearDown(db.close);
-    final container = ProviderContainer(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-        // No real network in tests; a test can pass its own fake instead.
-        exercisesRepositoryProvider.overrideWithValue(
-          FakeExercisesRepository(),
-        ),
-        ...overrides,
-      ],
+    await configureDependencies(
+      database: db,
+      // No real network in tests; a test can pass its own fake instead.
+      exercisesRepository: FakeExercisesRepository(),
     );
+    final container = ProviderContainer(overrides: overrides);
     final router = createRouter(initial: path);
     await tester.pumpWidget(
       UncontrolledProviderScope(

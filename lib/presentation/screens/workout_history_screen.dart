@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/spacing.dart';
-import '../../data/summaries.dart';
-import '../../data/workouts.dart';
+import '../providers/summary_providers.dart';
+import '../providers/workouts_providers.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/primary_button.dart';
