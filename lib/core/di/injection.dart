@@ -3,6 +3,8 @@
 /// ask get_it, so swapping Drift for Firestore is a change in this file.
 library;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
@@ -13,6 +15,8 @@ import '../../data/repositories/drift_workouts_repository.dart';
 import '../../data/datasources/local/exercise_cache_data_source.dart';
 import '../../data/datasources/remote/wger_remote_data_source.dart';
 import '../../data/repositories/exercise_repository_impl.dart';
+import '../../data/repositories/firebase_auth_repository.dart';
+import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/exercises_repository.dart';
 import '../../domain/repositories/habits_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
@@ -27,6 +31,7 @@ Future<void> configureDependencies({
   AppDatabase? database,
   http.Client? httpClient,
   ExercisesRepository? exercisesRepository,
+  AuthRepository? auth,
 }) async {
   await getIt.reset();
   getIt
@@ -55,5 +60,14 @@ Future<void> configureDependencies({
     )
     ..registerLazySingleton<ExercisesRepository>(
       () => exercisesRepository ?? ExerciseRepositoryImpl(getIt(), getIt()),
+    )
+    // Firebase is only touched when no fake is given (main() starts it).
+    ..registerLazySingleton<AuthRepository>(
+      () =>
+          auth ??
+          FirebaseAuthRepository(
+            FirebaseAuth.instance,
+            FirebaseFirestore.instance,
+          ),
     );
 }

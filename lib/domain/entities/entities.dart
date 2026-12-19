@@ -1,6 +1,7 @@
 /// Every domain model in one import.
 library;
 
+export 'app_user.dart';
 export 'exercise.dart';
 export 'exercise_catalogue.dart';
 export 'habit.dart';

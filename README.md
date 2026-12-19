@@ -12,22 +12,32 @@ Team members are Rafia Naeem, Kabeer Khan and Muzaffar.
 
 ## Run the app
 
-Tested with Flutter 3.50.1 and Dart 3.14.0. Open this folder (the one containing `pubspec.yaml`) and run these commands.
+Tested with Flutter 3.50.2 and Dart 3.14.2 on a Redmi A5 (Android 15). Open this folder (the one containing `pubspec.yaml`) and run these commands.
 
 ```sh
 flutter pub get
-dart run build_runner build   # only after changing a table in lib/data/db/app_database.dart
+dart run build_runner build   # only after changing a Drift table or a Freezed model
 ```
 
-The generated `lib/data/db/app_database.g.dart` is committed, so `build_runner` is only needed after a table changes.
+The generated files (`*.g.dart`, `*.freezed.dart`) are committed, so `build_runner` is only needed after a table or a model changes.
 
-### Windows desktop
+### Firebase
+
+Sign-in uses Firebase Authentication, and public profiles live in Cloud Firestore. The Firebase config file holds the project's API key, so it is **not in git** (see `.gitignore`). To build the app yourself:
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project, turn on **Authentication → Email/Password**, and create a **Firestore** database.
+2. Add an Android app with the package name `edu.cs442.fitness_habit_tracker` and save its `google-services.json` in `android/app/`.
+3. Paste [`firestore.rules`](firestore.rules) into **Firestore → Rules** and publish.
+
+The tests and CI never talk to Firebase: they use fakes.
+
+### Windows desktop (earlier labs)
 
 ```sh
 flutter run -d windows
 ```
 
-Windows needs Visual Studio with **Desktop development with C++**, and **Developer Mode** turned on (`start ms-settings:developers`) because the database plugins use symlinks. The database file is `%APPDATA%\com.example\fitness_habit_tracker\fitness_db.sqlite`.
+This project has no Firebase config for Windows, so the final app runs on Android. The earlier labs ran on Windows, which needs Visual Studio with **Desktop development with C++**, and **Developer Mode** turned on (`start ms-settings:developers`) because the database plugins use symlinks. The database file is `%APPDATA%\com.example\fitness_habit_tracker\fitness_db.sqlite`.
 
 ### Android phone over USB
 
@@ -48,7 +58,7 @@ flutter run -d windows --dart-define=API_BASE=https://wger.de/api/v2 --dart-defi
 
 Web is not set up yet (see [Not done yet](#not-done-yet)).
 
-From Welcome, choose **I already have an account**. For the demo, use `runner@example.com` and `runner1`. Create account also works. The login is still a local demo: the app checks the email format and password length, saves only the name and email on the device, and never stores the password. Step readings come from the supplied samples until the pedometer lab. Reminder times are saved preferences; notifications come in a later lab.
+From Welcome, choose **Get started** to create an account, or **I already have an account**. Accounts are real Firebase accounts: the password goes to Firebase only and never into the app's database. **Forgot password?** sends a reset email. A signed-out user who opens any other screen is sent to Sign in, and returns to that screen afterwards. Step readings come from the supplied samples until the pedometer lab. Reminder times are saved preferences; notifications come in a later lab.
 
 ## Quick demonstration
 
@@ -123,7 +133,7 @@ The pictures are Flutter renders at 360 px made by `flutter test tool/capture_la
 ### Not done yet
 
 - **Web build.** Drift needs `sqlite3.wasm` and `drift_worker.js` from the Drift GitHub release in `web/`, and wger must allow the browser's requests (CORS). Test on Windows or Android until then.
-- **Real accounts.** Firebase Authentication and password reset replace the demo login in a later lab. Firestore cloud sync of workouts and habits comes with it.
+- **Cloud backup.** Workouts and habits stay on the phone; Firestore backup comes later.
 - **Pedometer.** Step readings are still the supplied samples.
 - **Notifications.** Reminder times are saved but no notification is scheduled yet.
 - **wger paging.** The catalogue shows the first 100 English exercises; a "Load more" button would fetch the next page.
@@ -348,7 +358,7 @@ The Git history on GitHub shows the commits made during the lab, ending with `la
 |---|---|---|
 | Workout and habit records, settings | Local database (Drift) | Done in this lab |
 | Exercise catalogue and detail | wger REST API | Done in this lab |
-| Account access | Firebase Authentication and password reset | Later lab |
+| Account access | Firebase Authentication, password reset and the login guard | Done (final project) |
 | Workout and habit records | Cloud storage and sync (Firestore) | Later lab |
 | Steps and daily goals | Activity permission and device pedometer | Later lab |
 | Reminders | Scheduled notifications using the saved preferences | Later lab |

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
+import '../providers/auth_providers.dart';
 import '../providers/settings_providers.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../widgets/app_card.dart';
@@ -106,6 +107,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ThemeMode.light => 'Light',
     ThemeMode.dark => 'Dark',
   };
+
+  /// Welcome first, then sign out, so the guard never shows Sign in.
+  Future<void> _signOut() async {
+    final auth = ref.read(authRepositoryProvider);
+    context.go('/');
+    await auth.signOut();
+  }
 
   Future<void> _clearData() async {
     final ok = await showDialog<bool>(
@@ -274,7 +282,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const Divider(),
           TextButton(
             key: const Key('sign-out'),
-            onPressed: () => context.go('/welcome'),
+            onPressed: _signOut,
             child: const Text('Sign out'),
           ),
           TextButton(

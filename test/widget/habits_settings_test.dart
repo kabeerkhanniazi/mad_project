@@ -9,52 +9,52 @@ import '../support.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadFonts);
-  testWidgets(
-    'Create an account, validate login and check a demo reset request',
-    (t) async {
-      final a = await LabApp.open(t, '/');
-      await a.textTap('Get started');
-      await a.key('login-submit');
-      expect(find.text('Enter a name to show in the app'), findsOneWidget);
-      await a.type(find.byKey(const Key('login-name')), 'Lab user');
-      await a.type(find.byKey(const Key('login-email')), 'bad');
-      await a.type(find.byKey(const Key('login-password')), '123');
-      await a.type(find.byKey(const Key('login-confirm')), '456');
-      await a.key('login-submit');
-      expect(find.text('Enter a valid email address'), findsOneWidget);
-      expect(find.text('Use at least 6 characters'), findsOneWidget);
-      expect(find.text('Passwords do not match'), findsOneWidget);
-      await a.type(find.byKey(const Key('login-email')), 'runner@example.com');
-      await a.type(find.byKey(const Key('login-password')), 'runner1');
-      await a.type(find.byKey(const Key('login-confirm')), 'runner1');
-      await a.key('login-submit');
-      expect(find.text('Today'), findsOneWidget);
-      expect(a.state.read(settingsProvider).name, 'Lab user');
-      await a.tip('Settings');
-      await a.key('sign-out');
-      await a.textTap('I already have an account');
-      await a.textTap('Forgot password?');
-      await a.textTap('Cancel');
-      await a.textTap('Forgot password?');
-      await a.textTap('Check reset request');
-      expect(find.text('Enter your email'), findsOneWidget);
-      await a.type(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byType(TextField),
-        ),
-        'runner@example.com',
-      );
-      await a.textTap('Check reset request');
-      expect(find.textContaining('Reset request validated'), findsOneWidget);
-      await a.textTap('Create account');
-      await a.tap(find.text('Sign in').first);
-      await a.type(find.byKey(const Key('login-email')), 'runner@example.com');
-      await a.type(find.byKey(const Key('login-password')), 'runner1');
-      await a.key('login-submit');
-      expect(find.text('Today'), findsOneWidget);
-    },
-  );
+  testWidgets('Create an account, validate login and ask for a reset link', (
+    t,
+  ) async {
+    final a = await LabApp.open(t, '/', signedIn: false);
+    await a.textTap('Get started');
+    await a.key('login-submit');
+    expect(find.text('Enter a name to show in the app'), findsOneWidget);
+    await a.type(find.byKey(const Key('login-name')), 'Lab user');
+    await a.type(find.byKey(const Key('login-email')), 'bad');
+    await a.type(find.byKey(const Key('login-password')), '123');
+    await a.type(find.byKey(const Key('login-confirm')), '456');
+    await a.key('login-submit');
+    expect(find.text('Enter a valid email address'), findsOneWidget);
+    expect(find.text('Use at least 6 characters'), findsOneWidget);
+    expect(find.text('Passwords do not match'), findsOneWidget);
+    await a.type(find.byKey(const Key('login-email')), 'runner@example.com');
+    await a.type(find.byKey(const Key('login-password')), 'runner1');
+    await a.type(find.byKey(const Key('login-confirm')), 'runner1');
+    await a.key('login-submit');
+    expect(find.text('Today'), findsOneWidget);
+    expect(a.state.read(settingsProvider).name, 'Lab user');
+    await a.tip('Settings');
+    await a.key('sign-out');
+    await a.textTap('I already have an account');
+    await a.textTap('Forgot password?');
+    await a.textTap('Cancel');
+    await a.textTap('Forgot password?');
+    await a.textTap('Send reset link');
+    expect(find.text('Enter your email'), findsOneWidget);
+    await a.type(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'runner@example.com',
+    );
+    await a.textTap('Send reset link');
+    expect(find.textContaining('a reset link is on its way'), findsOneWidget);
+    expect(a.auth.resetRequests, ['runner@example.com']);
+    await a.textTap('Create account');
+    await a.tap(find.text('Sign in').first);
+    await a.type(find.byKey(const Key('login-email')), 'runner@example.com');
+    await a.type(find.byKey(const Key('login-password')), 'runner1');
+    await a.key('login-submit');
+    expect(find.text('Today'), findsOneWidget);
+  });
 
   testWidgets('Create, validate, edit, schedule, complete and archive a habit', (
     t,

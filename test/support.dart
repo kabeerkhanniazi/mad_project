@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:fitness_habit_tracker/app/router.dart';
 import 'package:fitness_habit_tracker/data/datasources/local/app_database.dart';
+import 'package:fitness_habit_tracker/domain/repositories/auth_repository.dart';
 import 'package:fitness_habit_tracker/domain/repositories/exercises_repository.dart';
 import 'package:fitness_habit_tracker/data/sample_data.dart';
 import 'package:fitness_habit_tracker/core/di/injection.dart';
@@ -46,6 +48,69 @@ class FakeExercisesRepository implements ExercisesRepository {
   }
 }
 
+/// Accounts without Firebase. [accounts] maps each email to its password.
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({AppUser? user}) : _user = user;
+
+  /// The user the tests start with when they are signed in.
+  static const runner = AppUser(
+    uid: 'u-runner',
+    email: 'runner@example.com',
+    displayName: 'Sara Ahmed',
+  );
+
+  final accounts = <String, String>{};
+  final resetRequests = <String>[];
+  AppUser? _user;
+  final _changes = StreamController<AppUser?>.broadcast();
+
+  @override
+  AppUser? get currentUser => _user;
+
+  @override
+  Stream<AppUser?> authStateChanges() => _changes.stream;
+
+  void _set(AppUser? user) {
+    _user = user;
+    _changes.add(user);
+  }
+
+  @override
+  Future<AppUser> signIn({
+    required String email,
+    required String password,
+  }) async {
+    if (accounts[email] != password) {
+      throw AuthException('Email or password is incorrect');
+    }
+    final user = AppUser(uid: 'u-$email', email: email, displayName: '');
+    _set(user);
+    return user;
+  }
+
+  @override
+  Future<AppUser> createAccount({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    if (accounts.containsKey(email)) {
+      throw AuthException('An account already uses this email');
+    }
+    accounts[email] = password;
+    final user = AppUser(uid: 'u-$email', email: email, displayName: name);
+    _set(user);
+    return user;
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async =>
+      resetRequests.add(email);
+
+  @override
+  Future<void> signOut() async => _set(null);
+}
+
 /// A fresh database in memory: nothing is written to disk.
 AppDatabase memoryDb() => AppDatabase.forTesting(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
@@ -71,10 +136,11 @@ Future<void> loadFonts() async {
 }
 
 class LabApp {
-  LabApp(this.tester, this.state, this.router);
+  LabApp(this.tester, this.state, this.router, this.auth);
   final WidgetTester tester;
   final ProviderContainer state;
   final GoRouter router;
+  final FakeAuthRepository auth;
 
   static Future<LabApp> open(
     WidgetTester tester,
@@ -84,6 +150,7 @@ class LabApp {
     AppDatabase? database,
     List<Override> overrides = const [],
     bool settle = true,
+    bool signedIn = true,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, height);
@@ -93,10 +160,15 @@ class LabApp {
     // simulate a restart. get_it hands it to every repository.
     final db = database ?? memoryDb();
     if (database == null) addTearDown(db.close);
+    // Signed in by default, so the login guard lets every screen open.
+    final auth = FakeAuthRepository(
+      user: signedIn ? FakeAuthRepository.runner : null,
+    );
     await configureDependencies(
       database: db,
       // No real network in tests; a test can pass its own fake instead.
       exercisesRepository: FakeExercisesRepository(),
+      auth: auth,
     );
     final container = ProviderContainer(overrides: overrides);
     final router = createRouter(initial: path);
@@ -112,7 +184,7 @@ class LabApp {
       router.dispose();
       container.dispose();
     });
-    return LabApp(tester, container, router);
+    return LabApp(tester, container, router, auth);
   }
 
   Future<void> go(String path) async {

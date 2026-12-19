@@ -1,6 +1,5 @@
-/// S01 Account access (template: FORM). Sign in or create an account.
-/// Firebase Authentication plugs in here next week; today the button just
-/// opens Home.
+/// S01 Account access (template: FORM). Sign in or create an account with
+/// Firebase Authentication, or ask for a password reset email.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/spacing.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../providers/auth_providers.dart';
 import '../providers/settings_providers.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/disclaimer_text.dart';
@@ -30,10 +31,13 @@ String? validatePassword(String? value) {
 }
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key, this.createAccount = false});
+  const LoginScreen({super.key, this.createAccount = false, this.from});
 
   /// Opens on the "Create account" tab instead of "Sign in".
   final bool createAccount;
+
+  /// The screen the login guard stopped, opened again after signing in.
+  final String? from;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -45,6 +49,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _email = TextEditingController();
   final _name = TextEditingController();
   late var _creating = widget.createAccount;
+  var _busy = false;
+
+  /// Firebase's answer, such as "Email or password is incorrect".
+  String? _error;
 
   @override
   void dispose() {
@@ -55,21 +63,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
-    // Still a demo login: only the name and email are kept (on the device).
-    // The password is checked and then thrown away, never stored.
+    if (_busy || !_form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final auth = ref.read(authRepositoryProvider);
+    final settings = ref.read(settingsRepositoryProvider);
+    final email = _email.text.trim();
     try {
-      await ref
-          .read(settingsRepositoryProvider)
-          .update(
-            email: _email.text.trim(),
-            name: _creating ? _name.text.trim() : null,
-          );
+      // Firebase checks the password; the app never stores it.
+      final user = _creating
+          ? await auth.createAccount(
+              name: _name.text.trim(),
+              email: email,
+              password: _password.text,
+            )
+          : await auth.signIn(email: email, password: _password.text);
+      // The phone keeps the name and email for the screens that show them.
+      await settings.update(
+        email: user.email,
+        name: user.displayName.isEmpty ? null : user.displayName,
+      );
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+      return;
     } catch (e) {
       if (mounted) showSnack(context, 'Could not save: $e');
       return;
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    if (mounted) context.go('/home');
+    // Back to the screen the guard stopped; only paths inside the app.
+    final from = widget.from;
+    if (!mounted) return;
+    context.go(from != null && from.startsWith('/') ? from : '/home');
   }
 
   Future<void> _forgotPassword() async {
@@ -77,8 +105,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       context: context,
       builder: (context) => const _ResetPasswordDialog(),
     );
-    if (email != null && mounted) {
-      showSnack(context, 'Reset request validated for $email (demo).');
+    if (email == null || !mounted) return;
+    try {
+      await ref.read(authRepositoryProvider).sendPasswordReset(email);
+      if (mounted) {
+        showSnack(
+          context,
+          'If an account exists for $email, a reset link is on its way.',
+        );
+      }
+    } on AuthException catch (e) {
+      if (mounted) showSnack(context, e.message);
     }
   }
 
@@ -101,8 +138,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: Gap.s),
               const SizedBox(height: Gap.m),
               Text(
-                'Lab build: any email and a 6-character password open the '
-                'app. Nothing is sent anywhere.',
+                'Your account is kept by Firebase. Workouts and habits stay '
+                'on this phone.',
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: Gap.l),
@@ -166,10 +203,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: const Text('Forgot password?'),
                   ),
                 ),
+              if (_error != null) ...[
+                const SizedBox(height: Gap.m),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _error!,
+                    key: const Key('login-error'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: Gap.m),
               PrimaryButton(
                 key: const Key('login-submit'),
-                label: _creating ? 'Create account' : 'Sign in',
+                label: _busy
+                    ? 'Please wait'
+                    : (_creating ? 'Create account' : 'Sign in'),
                 onPressed: _submit,
               ),
               const SizedBox(height: Gap.l),
@@ -223,7 +275,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
             Navigator.pop(context, _email.text.trim());
           }
         },
-        child: const Text('Check reset request'),
+        child: const Text('Send reset link'),
       ),
     ],
   );

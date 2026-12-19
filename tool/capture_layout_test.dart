@@ -11,7 +11,8 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/rendering.dart';
-import '../test/support.dart' show FakeExercisesRepository, loadFonts, memoryDb;
+import '../test/support.dart'
+    show FakeAuthRepository, FakeExercisesRepository, loadFonts, memoryDb;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fitness_habit_tracker/app/router.dart';
 import 'package:fitness_habit_tracker/data/datasources/local/app_database.dart';
@@ -62,6 +63,7 @@ void main() {
     await configureDependencies(
       database: db,
       exercisesRepository: FakeExercisesRepository(),
+      auth: FakeAuthRepository(user: FakeAuthRepository.runner),
     );
   });
   tearDown(() => db.close());
