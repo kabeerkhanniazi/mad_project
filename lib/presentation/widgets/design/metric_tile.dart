@@ -42,10 +42,11 @@ class MetricTile extends StatelessWidget {
                   Icon(icon, color: color, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
+                    // Two lines, so "Blood pressure" fits on a 360 dp phone.
                     child: Text(
                       title,
                       style: theme.textTheme.titleSmall,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

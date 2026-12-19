@@ -158,38 +158,45 @@ class _LinkCard extends StatelessWidget {
         child: const Text('Connect'),
       ),
     };
+    // Small actions sit on the right; Connect and Turn on get a full row.
+    final small = status.connected || status.link == WatchLink.connecting;
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: p.fill,
-              foregroundColor: status.connected ? p.good : p.secondaryLabel,
-              child: Icon(icon),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Semantics(
-                liveRegion: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: theme.textTheme.titleMedium),
-                    Text(
-                      detail,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: p.secondaryLabel,
-                      ),
-                    ),
-                  ],
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: p.fill,
+                  foregroundColor: status.connected ? p.good : p.secondaryLabel,
+                  child: Icon(icon),
                 ),
-              ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: theme.textTheme.titleMedium),
+                        Text(
+                          detail,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: p.secondaryLabel,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (small) ...[const SizedBox(width: 8), action],
+              ],
             ),
-            const SizedBox(width: 8),
-            action,
+            if (!small) ...[const SizedBox(height: 12), action],
           ],
         ),
       ),
