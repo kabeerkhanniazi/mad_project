@@ -151,8 +151,14 @@ then write `android/key.properties` (git-ignored) with `storePassword`, `keyPass
 `storeFile`. `flutter build appbundle --release` signs with it; without the file, the build falls back
 to the debug key so CI and teammates can still build.
 
-The release pack (store listing, privacy page, icon, feature graphic, screenshots) is in
-[`docs/release/`](docs/release/). The app is not published on Google Play.
+**Download:** the signed app bundle (`.aab`) and APK are attached to the
+[latest release](https://github.com/kabeerkhanniazi/mad_project/releases/latest). The APK installs
+on any Android 8.0+ phone (allow "Install unknown apps" for your browser or file manager).
+
+The release pack (store listing with the Play Console answers, privacy page, icon, feature graphic,
+screenshots) is in [`docs/release/`](docs/release/). The app is not published on Google Play: that
+needs a paid developer account, and the steps still missing for a real submission are listed in
+[`store-listing.md`](docs/release/store-listing.md#before-a-real-play-submission).
 
 ## Credits
 

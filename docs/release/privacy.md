@@ -10,7 +10,7 @@ This app is designed so your personal fitness history stays on your device unles
 
 | Data | Where it lives | Notes |
 |---|---|---|
-| Account email & display name | Firebase Authentication & Cloud Firestore | Passwords are sent only to Firebase Authentication over TLS and are never stored by the app. |
+| Account email & display name | Firebase Authentication; the display name also in Cloud Firestore (`users/{uid}`), shown on your posts | The email is never written to Firestore. Passwords go only to Firebase Authentication over TLS and are never stored by the app. |
 | Community posts, shared activity summaries/routes, kudos, comments, events, contest leaderboard | Cloud Firestore | Created only when you choose to share or join. Access is enforced by [`firestore.rules`](../../firestore.rules). |
 | Workouts, exercises, sets & favourites | On-device Drift (SQLite) | Never uploaded. |
 | Habits, weekday schedules & completion ticks | On-device Drift (SQLite) | Never uploaded. |
@@ -35,8 +35,9 @@ This app is designed so your personal fitness history stays on your device unles
 
 ## Data retention and deletion
 
-- **Local data:** Use **Settings → Clear demo data** (requires typing `DELETE`) to erase all workouts, habits, completions and reset settings inside a single database transaction. Uninstalling the app deletes the entire local SQLite database.
+- **Local data:** Use **Settings → Clear demo data** (requires typing `DELETE`) to erase all workouts, habits, completions, recorded activities, watch and camera readings and counted steps, and reset settings, inside a single database transaction. Uninstalling the app deletes the entire local SQLite database.
 - **Community posts:** Open any post you created and tap **Delete post** to remove it from Cloud Firestore.
+- **Account:** the app cannot delete an account yet. Until it can, the team deletes an account and its posts on request, through the contact email in the store listing.
 - **No third-party tracking or ads:** The app contains no advertising SDKs, analytics trackers, or paid billing services.
 
 ## Non-medical disclaimer
