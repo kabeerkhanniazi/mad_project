@@ -88,6 +88,34 @@ void main() {
     await _savePng(tester, key, 'docs/release/icon-512.png');
   });
 
+  // The launcher's adaptive icon: the rings alone on a transparent 108 dp
+  // square, inside the 66 dp circle every launcher shape keeps. The navy
+  // background is a colour in android/app/src/main/res/values.
+  testWidgets('Render the adaptive icon foreground', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(432, 432);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      _wrapDark(
+        RepaintBoundary(
+          key: key,
+          child: SizedBox.square(
+            dimension: 432,
+            child: Center(
+              child: ActivityRings(rings: _brandRings(), size: 236, stroke: 26),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await _savePng(tester, key, 'build/icon-foreground-432.png');
+  });
+
   testWidgets('Render 1024x500 feature graphic', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1024, 500);
