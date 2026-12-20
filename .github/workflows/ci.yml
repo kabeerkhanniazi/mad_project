@@ -36,7 +36,7 @@ jobs:
         run: flutter analyze
 
       - name: Test with coverage
-        run: flutter test --coverage
+        run: flutter test --coverage --reporter github
 
       # Generated files (*.g.dart, *.freezed.dart) are left out of the number.
       - name: Check line coverage is at least 60%

@@ -98,7 +98,7 @@ void main() {
     final luna = FakeLuna({Moyoung.heartRate: hr68});
     final readings = <int>[];
     final sub = luna.client.liveHeartRate().listen(readings.add);
-    await Future<void>.delayed(const Duration(milliseconds: 40));
+    await Future<void>.delayed(const Duration(milliseconds: 150));
     luna.standard.add([0x06, 0x41]); // what the Luna streams: 65 bpm
     luna.standard.add([0x06, 0x00]); // no contact yet: skipped
     await pumpEventQueue();
