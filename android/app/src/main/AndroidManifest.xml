@@ -20,6 +20,12 @@
     <!-- Reminders: the plugin schedules them again after a restart. They
          are inexact alarms, so no exact-alarm permission is needed. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Steps from the phone's own step sensor (Android 10+ asks). -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION"/>
+    <!-- Heart rate with a fingertip over the back camera and the flash. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false"/>
     <application
         android:label="Fitness and Habit Tracker"
         android:name="${applicationName}"

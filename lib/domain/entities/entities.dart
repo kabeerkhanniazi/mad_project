@@ -3,6 +3,7 @@ library;
 
 export 'activity.dart';
 export 'app_user.dart';
+export 'community.dart';
 export 'exercise.dart';
 export 'exercise_catalogue.dart';
 export 'habit.dart';

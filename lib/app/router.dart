@@ -15,12 +15,16 @@ import '../domain/entities/entities.dart';
 import '../domain/repositories/auth_repository.dart';
 
 import '../presentation/screens/activity_detail_screen.dart';
+import '../presentation/screens/camera_heart_screen.dart';
+import '../presentation/screens/community_screen.dart';
+import '../presentation/screens/event_detail_screen.dart';
 import '../presentation/screens/exercise_catalogue_screen.dart';
 import '../presentation/screens/exercise_detail_screen.dart';
 import '../presentation/screens/habit_editor_screen.dart';
 import '../presentation/screens/habits_screen.dart';
 import '../presentation/screens/summary_screen.dart';
 import '../presentation/screens/login_screen.dart';
+import '../presentation/screens/post_detail_screen.dart';
 import '../presentation/screens/progress_screen.dart';
 import '../presentation/screens/record_screen.dart';
 import '../presentation/screens/result_screen.dart';
@@ -86,7 +90,7 @@ GoRouter createRouter({String? initial, AuthRepository? auth}) {
         ),
       ),
 
-      // The four tabs with the bottom NavigationBar.
+      // The tabs of the bottom NavigationBar (Record opens on top).
       StatefulShellRoute.indexedStack(
         builder: (c, s, shell) => AppShell(shell: shell),
         branches: [
@@ -105,15 +109,15 @@ GoRouter createRouter({String? initial, AuthRepository? auth}) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/habits', builder: (c, s) => const HabitsScreen()),
+              GoRoute(
+                path: '/community',
+                builder: (c, s) => const CommunityScreen(),
+              ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/progress',
-                builder: (c, s) => const ProgressScreen(),
-              ),
+              GoRoute(path: '/habits', builder: (c, s) => const HabitsScreen()),
             ],
           ),
         ],
@@ -165,6 +169,21 @@ GoRouter createRouter({String? initial, AuthRepository? auth}) {
       GoRoute(
         path: '/activities/:id',
         builder: (c, s) => ActivityDetailScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/community/posts/:id',
+        builder: (c, s) => PostDetailScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/community/events/:id',
+        builder: (c, s) => EventDetailScreen(id: s.pathParameters['id']!),
+      ),
+      // Opened from Summary's Today section.
+      GoRoute(path: '/progress', builder: (c, s) => const ProgressScreen()),
+      // Heart rate without the watch: the phone camera.
+      GoRoute(
+        path: '/heart/camera',
+        builder: (c, s) => const CameraHeartScreen(),
       ),
       // The Zero Luna watch: heart rate and blood pressure.
       GoRoute(path: '/watch', builder: (c, s) => const WatchScreen()),

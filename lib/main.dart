@@ -9,6 +9,7 @@ import 'app/theme.dart';
 import 'core/di/injection.dart';
 import 'presentation/providers/reminders_providers.dart';
 import 'presentation/providers/settings_providers.dart';
+import 'presentation/providers/steps_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +33,8 @@ class MyApp extends ConsumerWidget {
           .schedule(plan)
           .catchError((Object e) => debugPrint('Reminders not scheduled: $e'));
     });
+    // Steps from the phone's sensor are stored while the app runs.
+    ref.watch(stepSyncProvider);
     return MaterialApp.router(
       title: 'Fitness and Habit Tracker',
       debugShowCheckedModeBanner: false,

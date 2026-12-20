@@ -2852,12 +2852,23 @@ class $VitalRowsTable extends VitalRows
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<VitalSource, String> source =
+      GeneratedColumn<String>(
+        'source',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('watch'),
+      ).withConverter<VitalSource>($VitalRowsTable.$convertersource);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     kind,
     measuredAt,
     value,
     diastolic,
+    source,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2927,6 +2938,12 @@ class $VitalRowsTable extends VitalRows
         DriftSqlType.int,
         data['${effectivePrefix}diastolic'],
       ),
+      source: $VitalRowsTable.$convertersource.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}source'],
+        )!,
+      ),
     );
   }
 
@@ -2937,6 +2954,8 @@ class $VitalRowsTable extends VitalRows
 
   static JsonTypeConverter2<VitalKind, String, String> $converterkind =
       const EnumNameConverter<VitalKind>(VitalKind.values);
+  static JsonTypeConverter2<VitalSource, String, String> $convertersource =
+      const EnumNameConverter<VitalSource>(VitalSource.values);
 }
 
 class VitalRow extends DataClass implements Insertable<VitalRow> {
@@ -2947,12 +2966,16 @@ class VitalRow extends DataClass implements Insertable<VitalRow> {
   /// Beats per minute, or the systolic (upper) pressure.
   final int value;
   final int? diastolic;
+
+  /// The watch or the phone camera. Added in schema version 6.
+  final VitalSource source;
   const VitalRow({
     required this.id,
     required this.kind,
     required this.measuredAt,
     required this.value,
     this.diastolic,
+    required this.source,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2968,6 +2991,11 @@ class VitalRow extends DataClass implements Insertable<VitalRow> {
     if (!nullToAbsent || diastolic != null) {
       map['diastolic'] = Variable<int>(diastolic);
     }
+    {
+      map['source'] = Variable<String>(
+        $VitalRowsTable.$convertersource.toSql(source),
+      );
+    }
     return map;
   }
 
@@ -2980,6 +3008,7 @@ class VitalRow extends DataClass implements Insertable<VitalRow> {
       diastolic: diastolic == null && nullToAbsent
           ? const Value.absent()
           : Value(diastolic),
+      source: Value(source),
     );
   }
 
@@ -2996,6 +3025,9 @@ class VitalRow extends DataClass implements Insertable<VitalRow> {
       measuredAt: serializer.fromJson<DateTime>(json['measuredAt']),
       value: serializer.fromJson<int>(json['value']),
       diastolic: serializer.fromJson<int?>(json['diastolic']),
+      source: $VitalRowsTable.$convertersource.fromJson(
+        serializer.fromJson<String>(json['source']),
+      ),
     );
   }
   @override
@@ -3009,6 +3041,9 @@ class VitalRow extends DataClass implements Insertable<VitalRow> {
       'measuredAt': serializer.toJson<DateTime>(measuredAt),
       'value': serializer.toJson<int>(value),
       'diastolic': serializer.toJson<int?>(diastolic),
+      'source': serializer.toJson<String>(
+        $VitalRowsTable.$convertersource.toJson(source),
+      ),
     };
   }
 
@@ -3018,12 +3053,14 @@ class VitalRow extends DataClass implements Insertable<VitalRow> {
     DateTime? measuredAt,
     int? value,
     Value<int?> diastolic = const Value.absent(),
+    VitalSource? source,
   }) => VitalRow(
     id: id ?? this.id,
     kind: kind ?? this.kind,
     measuredAt: measuredAt ?? this.measuredAt,
     value: value ?? this.value,
     diastolic: diastolic.present ? diastolic.value : this.diastolic,
+    source: source ?? this.source,
   );
   VitalRow copyWithCompanion(VitalRowsCompanion data) {
     return VitalRow(
@@ -3034,6 +3071,7 @@ class VitalRow extends DataClass implements Insertable<VitalRow> {
           : this.measuredAt,
       value: data.value.present ? data.value.value : this.value,
       diastolic: data.diastolic.present ? data.diastolic.value : this.diastolic,
+      source: data.source.present ? data.source.value : this.source,
     );
   }
 
@@ -3044,13 +3082,15 @@ class VitalRow extends DataClass implements Insertable<VitalRow> {
           ..write('kind: $kind, ')
           ..write('measuredAt: $measuredAt, ')
           ..write('value: $value, ')
-          ..write('diastolic: $diastolic')
+          ..write('diastolic: $diastolic, ')
+          ..write('source: $source')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, kind, measuredAt, value, diastolic);
+  int get hashCode =>
+      Object.hash(id, kind, measuredAt, value, diastolic, source);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3059,7 +3099,8 @@ class VitalRow extends DataClass implements Insertable<VitalRow> {
           other.kind == this.kind &&
           other.measuredAt == this.measuredAt &&
           other.value == this.value &&
-          other.diastolic == this.diastolic);
+          other.diastolic == this.diastolic &&
+          other.source == this.source);
 }
 
 class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
@@ -3068,12 +3109,14 @@ class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
   final Value<DateTime> measuredAt;
   final Value<int> value;
   final Value<int?> diastolic;
+  final Value<VitalSource> source;
   const VitalRowsCompanion({
     this.id = const Value.absent(),
     this.kind = const Value.absent(),
     this.measuredAt = const Value.absent(),
     this.value = const Value.absent(),
     this.diastolic = const Value.absent(),
+    this.source = const Value.absent(),
   });
   VitalRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -3081,6 +3124,7 @@ class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
     required DateTime measuredAt,
     required int value,
     this.diastolic = const Value.absent(),
+    this.source = const Value.absent(),
   }) : kind = Value(kind),
        measuredAt = Value(measuredAt),
        value = Value(value);
@@ -3090,6 +3134,7 @@ class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
     Expression<DateTime>? measuredAt,
     Expression<int>? value,
     Expression<int>? diastolic,
+    Expression<String>? source,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3097,6 +3142,7 @@ class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
       if (measuredAt != null) 'measured_at': measuredAt,
       if (value != null) 'value': value,
       if (diastolic != null) 'diastolic': diastolic,
+      if (source != null) 'source': source,
     });
   }
 
@@ -3106,6 +3152,7 @@ class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
     Value<DateTime>? measuredAt,
     Value<int>? value,
     Value<int?>? diastolic,
+    Value<VitalSource>? source,
   }) {
     return VitalRowsCompanion(
       id: id ?? this.id,
@@ -3113,6 +3160,7 @@ class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
       measuredAt: measuredAt ?? this.measuredAt,
       value: value ?? this.value,
       diastolic: diastolic ?? this.diastolic,
+      source: source ?? this.source,
     );
   }
 
@@ -3136,6 +3184,11 @@ class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
     if (diastolic.present) {
       map['diastolic'] = Variable<int>(diastolic.value);
     }
+    if (source.present) {
+      map['source'] = Variable<String>(
+        $VitalRowsTable.$convertersource.toSql(source.value),
+      );
+    }
     return map;
   }
 
@@ -3146,7 +3199,273 @@ class VitalRowsCompanion extends UpdateCompanion<VitalRow> {
           ..write('kind: $kind, ')
           ..write('measuredAt: $measuredAt, ')
           ..write('value: $value, ')
-          ..write('diastolic: $diastolic')
+          ..write('diastolic: $diastolic, ')
+          ..write('source: $source')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StepDayRowsTable extends StepDayRows
+    with TableInfo<$StepDayRowsTable, StepDayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StepDayRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<DateTime> day = GeneratedColumn<DateTime>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stepsMeta = const VerificationMeta('steps');
+  @override
+  late final GeneratedColumn<int> steps = GeneratedColumn<int>(
+    'steps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastTotalMeta = const VerificationMeta(
+    'lastTotal',
+  );
+  @override
+  late final GeneratedColumn<int> lastTotal = GeneratedColumn<int>(
+    'last_total',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, steps, lastTotal];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'step_day_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StepDayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('steps')) {
+      context.handle(
+        _stepsMeta,
+        steps.isAcceptableOrUnknown(data['steps']!, _stepsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stepsMeta);
+    }
+    if (data.containsKey('last_total')) {
+      context.handle(
+        _lastTotalMeta,
+        lastTotal.isAcceptableOrUnknown(data['last_total']!, _lastTotalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lastTotalMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  StepDayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StepDayRow(
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}day'],
+      )!,
+      steps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}steps'],
+      )!,
+      lastTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_total'],
+      )!,
+    );
+  }
+
+  @override
+  $StepDayRowsTable createAlias(String alias) {
+    return $StepDayRowsTable(attachedDatabase, alias);
+  }
+}
+
+class StepDayRow extends DataClass implements Insertable<StepDayRow> {
+  /// Local midnight.
+  final DateTime day;
+  final int steps;
+
+  /// The sensor's running total at the last reading on this day.
+  final int lastTotal;
+  const StepDayRow({
+    required this.day,
+    required this.steps,
+    required this.lastTotal,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day'] = Variable<DateTime>(day);
+    map['steps'] = Variable<int>(steps);
+    map['last_total'] = Variable<int>(lastTotal);
+    return map;
+  }
+
+  StepDayRowsCompanion toCompanion(bool nullToAbsent) {
+    return StepDayRowsCompanion(
+      day: Value(day),
+      steps: Value(steps),
+      lastTotal: Value(lastTotal),
+    );
+  }
+
+  factory StepDayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StepDayRow(
+      day: serializer.fromJson<DateTime>(json['day']),
+      steps: serializer.fromJson<int>(json['steps']),
+      lastTotal: serializer.fromJson<int>(json['lastTotal']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<DateTime>(day),
+      'steps': serializer.toJson<int>(steps),
+      'lastTotal': serializer.toJson<int>(lastTotal),
+    };
+  }
+
+  StepDayRow copyWith({DateTime? day, int? steps, int? lastTotal}) =>
+      StepDayRow(
+        day: day ?? this.day,
+        steps: steps ?? this.steps,
+        lastTotal: lastTotal ?? this.lastTotal,
+      );
+  StepDayRow copyWithCompanion(StepDayRowsCompanion data) {
+    return StepDayRow(
+      day: data.day.present ? data.day.value : this.day,
+      steps: data.steps.present ? data.steps.value : this.steps,
+      lastTotal: data.lastTotal.present ? data.lastTotal.value : this.lastTotal,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StepDayRow(')
+          ..write('day: $day, ')
+          ..write('steps: $steps, ')
+          ..write('lastTotal: $lastTotal')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, steps, lastTotal);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StepDayRow &&
+          other.day == this.day &&
+          other.steps == this.steps &&
+          other.lastTotal == this.lastTotal);
+}
+
+class StepDayRowsCompanion extends UpdateCompanion<StepDayRow> {
+  final Value<DateTime> day;
+  final Value<int> steps;
+  final Value<int> lastTotal;
+  final Value<int> rowid;
+  const StepDayRowsCompanion({
+    this.day = const Value.absent(),
+    this.steps = const Value.absent(),
+    this.lastTotal = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StepDayRowsCompanion.insert({
+    required DateTime day,
+    required int steps,
+    required int lastTotal,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       steps = Value(steps),
+       lastTotal = Value(lastTotal);
+  static Insertable<StepDayRow> custom({
+    Expression<DateTime>? day,
+    Expression<int>? steps,
+    Expression<int>? lastTotal,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (steps != null) 'steps': steps,
+      if (lastTotal != null) 'last_total': lastTotal,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StepDayRowsCompanion copyWith({
+    Value<DateTime>? day,
+    Value<int>? steps,
+    Value<int>? lastTotal,
+    Value<int>? rowid,
+  }) {
+    return StepDayRowsCompanion(
+      day: day ?? this.day,
+      steps: steps ?? this.steps,
+      lastTotal: lastTotal ?? this.lastTotal,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<DateTime>(day.value);
+    }
+    if (steps.present) {
+      map['steps'] = Variable<int>(steps.value);
+    }
+    if (lastTotal.present) {
+      map['last_total'] = Variable<int>(lastTotal.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StepDayRowsCompanion(')
+          ..write('day: $day, ')
+          ..write('steps: $steps, ')
+          ..write('lastTotal: $lastTotal, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -3164,6 +3483,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CachedExerciseRowsTable(this);
   late final $ActivityRowsTable activityRows = $ActivityRowsTable(this);
   late final $VitalRowsTable vitalRows = $VitalRowsTable(this);
+  late final $StepDayRowsTable stepDayRows = $StepDayRowsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3176,6 +3496,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedExerciseRows,
     activityRows,
     vitalRows,
+    stepDayRows,
   ];
 }
 
@@ -4701,6 +5022,7 @@ typedef $$VitalRowsTableCreateCompanionBuilder =
       required DateTime measuredAt,
       required int value,
       Value<int?> diastolic,
+      Value<VitalSource> source,
     });
 typedef $$VitalRowsTableUpdateCompanionBuilder =
     VitalRowsCompanion Function({
@@ -4709,6 +5031,7 @@ typedef $$VitalRowsTableUpdateCompanionBuilder =
       Value<DateTime> measuredAt,
       Value<int> value,
       Value<int?> diastolic,
+      Value<VitalSource> source,
     });
 
 class $$VitalRowsTableFilterComposer
@@ -4745,6 +5068,12 @@ class $$VitalRowsTableFilterComposer
     column: $table.diastolic,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<VitalSource, VitalSource, String> get source =>
+      $composableBuilder(
+        column: $table.source,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
 class $$VitalRowsTableOrderingComposer
@@ -4780,6 +5109,11 @@ class $$VitalRowsTableOrderingComposer
     column: $table.diastolic,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$VitalRowsTableAnnotationComposer
@@ -4807,6 +5141,9 @@ class $$VitalRowsTableAnnotationComposer
 
   GeneratedColumn<int> get diastolic =>
       $composableBuilder(column: $table.diastolic, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<VitalSource, String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
 }
 
 class $$VitalRowsTableTableManager
@@ -4842,12 +5179,14 @@ class $$VitalRowsTableTableManager
                 Value<DateTime> measuredAt = const Value.absent(),
                 Value<int> value = const Value.absent(),
                 Value<int?> diastolic = const Value.absent(),
+                Value<VitalSource> source = const Value.absent(),
               }) => VitalRowsCompanion(
                 id: id,
                 kind: kind,
                 measuredAt: measuredAt,
                 value: value,
                 diastolic: diastolic,
+                source: source,
               ),
           createCompanionCallback:
               ({
@@ -4856,12 +5195,14 @@ class $$VitalRowsTableTableManager
                 required DateTime measuredAt,
                 required int value,
                 Value<int?> diastolic = const Value.absent(),
+                Value<VitalSource> source = const Value.absent(),
               }) => VitalRowsCompanion.insert(
                 id: id,
                 kind: kind,
                 measuredAt: measuredAt,
                 value: value,
                 diastolic: diastolic,
+                source: source,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -4894,6 +5235,177 @@ typedef $$VitalRowsTableProcessedTableManager =
       VitalRow,
       PrefetchHooks Function()
     >;
+typedef $$StepDayRowsTableCreateCompanionBuilder =
+    StepDayRowsCompanion Function({
+      required DateTime day,
+      required int steps,
+      required int lastTotal,
+      Value<int> rowid,
+    });
+typedef $$StepDayRowsTableUpdateCompanionBuilder =
+    StepDayRowsCompanion Function({
+      Value<DateTime> day,
+      Value<int> steps,
+      Value<int> lastTotal,
+      Value<int> rowid,
+    });
+
+class $$StepDayRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $StepDayRowsTable> {
+  $$StepDayRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get steps => $composableBuilder(
+    column: $table.steps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastTotal => $composableBuilder(
+    column: $table.lastTotal,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StepDayRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $StepDayRowsTable> {
+  $$StepDayRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get steps => $composableBuilder(
+    column: $table.steps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastTotal => $composableBuilder(
+    column: $table.lastTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StepDayRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StepDayRowsTable> {
+  $$StepDayRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get steps =>
+      $composableBuilder(column: $table.steps, builder: (column) => column);
+
+  GeneratedColumn<int> get lastTotal =>
+      $composableBuilder(column: $table.lastTotal, builder: (column) => column);
+}
+
+class $$StepDayRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StepDayRowsTable,
+          StepDayRow,
+          $$StepDayRowsTableFilterComposer,
+          $$StepDayRowsTableOrderingComposer,
+          $$StepDayRowsTableAnnotationComposer,
+          $$StepDayRowsTableCreateCompanionBuilder,
+          $$StepDayRowsTableUpdateCompanionBuilder,
+          (
+            StepDayRow,
+            BaseReferences<_$AppDatabase, $StepDayRowsTable, StepDayRow>,
+          ),
+          StepDayRow,
+          PrefetchHooks Function()
+        > {
+  $$StepDayRowsTableTableManager(_$AppDatabase db, $StepDayRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StepDayRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StepDayRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StepDayRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> day = const Value.absent(),
+                Value<int> steps = const Value.absent(),
+                Value<int> lastTotal = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StepDayRowsCompanion(
+                day: day,
+                steps: steps,
+                lastTotal: lastTotal,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime day,
+                required int steps,
+                required int lastTotal,
+                Value<int> rowid = const Value.absent(),
+              }) => StepDayRowsCompanion.insert(
+                day: day,
+                steps: steps,
+                lastTotal: lastTotal,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StepDayRowsTable, StepDayRow>(table),
+                  BaseReferences<_$AppDatabase, $StepDayRowsTable, StepDayRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StepDayRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StepDayRowsTable,
+      StepDayRow,
+      $$StepDayRowsTableFilterComposer,
+      $$StepDayRowsTableOrderingComposer,
+      $$StepDayRowsTableAnnotationComposer,
+      $$StepDayRowsTableCreateCompanionBuilder,
+      $$StepDayRowsTableUpdateCompanionBuilder,
+      (
+        StepDayRow,
+        BaseReferences<_$AppDatabase, $StepDayRowsTable, StepDayRow>,
+      ),
+      StepDayRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4912,4 +5424,6 @@ class $AppDatabaseManager {
       $$ActivityRowsTableTableManager(_db, _db.activityRows);
   $$VitalRowsTableTableManager get vitalRows =>
       $$VitalRowsTableTableManager(_db, _db.vitalRows);
+  $$StepDayRowsTableTableManager get stepDayRows =>
+      $$StepDayRowsTableTableManager(_db, _db.stepDayRows);
 }

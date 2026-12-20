@@ -41,11 +41,15 @@ class AppShell extends StatelessWidget {
             label: 'Record',
           ),
           NavigationDestination(
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups),
+            label: 'Community',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.check_circle_outline),
             selectedIcon: Icon(Icons.check_circle),
             label: 'Habits',
           ),
-          NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Progress'),
         ],
       ),
     ),

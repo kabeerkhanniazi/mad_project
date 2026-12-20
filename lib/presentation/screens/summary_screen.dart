@@ -12,6 +12,7 @@ import '../../domain/entities/entities.dart';
 import '../providers/activities_providers.dart';
 import '../providers/habits_providers.dart';
 import '../providers/settings_providers.dart';
+import '../providers/steps_providers.dart';
 import '../providers/summary_providers.dart';
 import '../providers/watch_providers.dart';
 import '../providers/workouts_providers.dart';
@@ -43,7 +44,7 @@ class SummaryScreen extends ConsumerWidget {
         if (log.due(h, 0)) h,
     ];
     final done = due.where((h) => log.isDone(h.id, 0)).length;
-    final steps = settings.stepsOnDay(0);
+    final steps = ref.watch(stepsOnDayProvider)(0);
     final activities =
         ref.watch(activitiesProvider).valueOrNull ?? const <Activity>[];
     final heart = ref.watch(latestVitalProvider(VitalKind.heartRate));
@@ -147,7 +148,13 @@ class SummaryScreen extends ConsumerWidget {
             ),
           ],
         ),
-        const GroupHeader('Today'),
+        GroupHeader(
+          'Today',
+          trailing: TextButton(
+            onPressed: () => context.push('/progress'),
+            child: const Text('Progress'),
+          ),
+        ),
         // Both tiles as tall as the taller one.
         IntrinsicHeight(
           child: Row(

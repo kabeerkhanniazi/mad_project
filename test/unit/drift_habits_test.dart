@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fitness_habit_tracker/data/datasources/local/app_database.dart';
 import 'package:fitness_habit_tracker/data/repositories/drift_habits_repository.dart';
+import 'package:fitness_habit_tracker/domain/entities/entities.dart'
+    show VitalSource;
 
 import '../support.dart' show memoryDb;
 
@@ -70,6 +72,7 @@ void main() {
     await first.customStatement('DROP TABLE cached_exercise_rows');
     await first.customStatement('DROP TABLE activity_rows');
     await first.customStatement('DROP TABLE vital_rows');
+    await first.customStatement('DROP TABLE step_day_rows');
     await first.customStatement('PRAGMA user_version = 2');
     final workouts = (await first.select(first.workoutRows).get()).length;
     await first.close();
@@ -81,6 +84,31 @@ void main() {
     expect(await second.select(second.workoutRows).get(), hasLength(workouts));
     expect(workouts, greaterThan(0));
   });
+
+  test(
+    'A version 5 database file gains step days and reading sources',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('fitness_v5_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/fitness_db.sqlite');
+      // Make the current schema look like version 5 left it.
+      final first = AppDatabase.forTesting(NativeDatabase(file));
+      await first.customStatement('DROP TABLE step_day_rows');
+      await first.customStatement('ALTER TABLE vital_rows DROP COLUMN source');
+      await first.customStatement(
+        "INSERT INTO vital_rows (kind, measured_at, value) "
+        "VALUES ('heartRate', 0, 68)",
+      );
+      await first.customStatement('PRAGMA user_version = 5');
+      await first.close();
+      // Opening it again runs 5 -> 6: old readings came from the watch.
+      final second = AppDatabase.forTesting(NativeDatabase(file));
+      addTearDown(second.close);
+      final reading = await second.select(second.vitalRows).getSingle();
+      expect(reading.source, VitalSource.watch);
+      expect(await second.select(second.stepDayRows).get(), isEmpty);
+    },
+  );
 
   test('A version 1 database file upgrades and keeps its habits', () async {
     // Build a database as version 1 left it: no position column.

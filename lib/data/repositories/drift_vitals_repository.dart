@@ -23,6 +23,7 @@ class DriftVitalsRepository implements VitalsRepository {
                   measuredAt: r.measuredAt,
                   value: r.value,
                   diastolic: r.diastolic,
+                  source: r.source,
                 ),
             ],
           );
@@ -36,6 +37,7 @@ class DriftVitalsRepository implements VitalsRepository {
           measuredAt: v.measuredAt,
           value: v.value,
           diastolic: Value(v.diastolic),
+          source: Value(v.source),
         ),
       );
 }

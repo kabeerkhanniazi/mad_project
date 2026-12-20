@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/palette.dart';
@@ -26,6 +27,7 @@ class WatchScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final p = AppPalette.of(context);
     final status =
         ref.watch(watchStatusProvider).valueOrNull ??
         ref.read(watchServiceProvider).status;
@@ -77,6 +79,20 @@ class WatchScreen extends ConsumerWidget {
                   : 'Connect the watch to measure.',
               style: theme.textTheme.bodySmall,
             ),
+          ),
+          const GroupHeader('Without the watch'),
+          InsetGroup(
+            indent: 56,
+            children: [
+              ListTile(
+                key: const Key('camera-heart'),
+                leading: Icon(Icons.photo_camera_outlined, color: p.heart),
+                title: const Text('Heart rate with the phone camera'),
+                subtitle: const Text('A fingertip over the camera and flash'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/heart/camera'),
+              ),
+            ],
           ),
           const GroupHeader('History'),
           if (vitals.isEmpty)
@@ -295,7 +311,7 @@ class _HistoryRow extends StatelessWidget {
       title: Text('${v.reading} ${v.kind.unit}'),
       subtitle: Text(
         '${dayLabel(calendarDaysAgo(t))} at '
-        '${formatMinutes(t.hour * 60 + t.minute)}',
+        '${formatMinutes(t.hour * 60 + t.minute)} · ${v.source.label}',
       ),
     );
   }

@@ -13,6 +13,12 @@ import 'package:fitness_habit_tracker/domain/repositories/vitals_repository.dart
 import 'package:fitness_habit_tracker/domain/services/watch_service.dart';
 import 'package:fitness_habit_tracker/data/datasources/device/local_notification_service.dart';
 import 'package:fitness_habit_tracker/domain/services/notification_service.dart';
+import 'package:fitness_habit_tracker/data/datasources/device/camera_pulse_sensor.dart';
+import 'package:fitness_habit_tracker/data/datasources/device/pedometer_step_counter.dart';
+import 'package:fitness_habit_tracker/data/repositories/drift_steps_repository.dart';
+import 'package:fitness_habit_tracker/domain/repositories/steps_repository.dart';
+import 'package:fitness_habit_tracker/domain/services/pulse_sensor.dart';
+import 'package:fitness_habit_tracker/domain/services/step_counter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';
@@ -36,6 +42,9 @@ void main() {
     expect(getIt<WatchService>(), isA<LunaWatchService>());
     expect(getIt<WatchService>().status.link, WatchLink.disconnected);
     expect(getIt<NotificationService>(), isA<LocalNotificationService>());
+    expect(getIt<StepCounter>(), isA<PedometerStepCounter>());
+    expect(getIt<StepsRepository>(), isA<DriftStepsRepository>());
+    expect(getIt<PulseSensor>(), isA<CameraPulseSensor>());
     // Lazy singletons: every screen shares one repository.
     expect(
       identical(getIt<WorkoutsRepository>(), getIt<WorkoutsRepository>()),

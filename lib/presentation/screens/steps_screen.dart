@@ -1,6 +1,6 @@
-/// S09 Steps and daily goal (template: DETAIL). Recorded steps, the goal
-/// streak and the daily target. The step sensor and the activity permission
-/// plug in during the hardware session.
+/// S09 Steps and daily goal. Today's steps, the goal streak and the daily
+/// target. The phone's step sensor counts once the user allows physical
+/// activity; before that the sample readings are shown.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
+import '../../domain/services/step_counter.dart';
+import '../providers/activities_providers.dart' show locationServiceProvider;
 import '../providers/settings_providers.dart';
+import '../providers/steps_providers.dart';
 import '../providers/summary_providers.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_shell.dart';
@@ -75,8 +78,11 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
     final theme = Theme.of(context);
     final settings = ref.watch(settingsProvider);
     final goal = settings.stepGoal;
-    final steps = settings.stepsOnDay(0);
-    final streak = stepStreak(settings);
+    final stepsOn = ref.watch(stepsOnDayProvider);
+    final steps = stepsOn(0);
+    final streak = stepStreak(stepsOn, goal);
+    final access = ref.watch(stepAccessProvider).valueOrNull;
+    final real = ref.watch(realStepsProvider);
 
     return AppPage(
       appBar: AppBar(title: const Text('Steps & goal')),
@@ -140,11 +146,7 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
           ),
           const SectionTitle('Step tracking'),
           if (settings.tracking) ...[
-            const AppCard(
-              icon: Icons.sensors,
-              title: 'Tracking: on',
-              subtitle: 'Showing sample readings for this lab.',
-            ),
+            _SensorCard(access: access, real: real),
             const SizedBox(height: Gap.s),
             SecondaryButton(
               label: 'Turn off step tracking',
@@ -180,5 +182,65 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
         ],
       ),
     );
+  }
+}
+
+/// Where the numbers come from, and the one button that changes it.
+class _SensorCard extends ConsumerWidget {
+  const _SensorCard({required this.access, required this.real});
+  final StepAccess? access;
+  final bool real;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final permission = ref.read(stepAccessProvider.notifier);
+    return switch (access) {
+      StepAccess.granted => const AppCard(
+        icon: Icons.directions_walk,
+        title: 'Counting with this phone',
+        subtitle:
+            'The step sensor counts all day, even with the app closed. '
+            'The app adds the steps up whenever it is open.',
+      ),
+      StepAccess.unavailable => AppCard(
+        icon: Icons.sensors_off,
+        title: 'No step sensor',
+        subtitle: real
+            ? 'The sensor stopped answering. Earlier counts are kept.'
+            : 'This phone cannot count steps, so sample readings are shown.',
+      ),
+      StepAccess.deniedForever => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AppCard(
+            icon: Icons.block,
+            title: 'Physical activity is blocked',
+            subtitle: 'Allow it for this app in Settings to count real steps.',
+          ),
+          SecondaryButton(
+            label: 'Open settings',
+            onPressed: ref.read(locationServiceProvider).openAppSettings,
+          ),
+        ],
+      ),
+      _ => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AppCard(
+            icon: Icons.sensors,
+            title: 'Tracking: on',
+            subtitle:
+                'Showing sample readings. This phone has a step sensor that '
+                'can count your real steps.',
+          ),
+          PrimaryButton(
+            key: const Key('count-steps'),
+            label: 'Count steps with this phone',
+            onPressed: permission.request,
+          ),
+          const SizedBox(height: Gap.s),
+        ],
+      ),
+    };
   }
 }

@@ -1,11 +1,26 @@
 rules_version = '2';
-
 // Paste into Firebase console > Firestore Database > Rules, then Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
-
     function signedIn() {
       return request.auth != null;
+    }
+
+    // Only the changed fields are [keys].
+    function changes(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // A list of user ids where the only difference is the signed-in user
+    // going in or out: kudos, or joining and leaving.
+    function onlyMe(after, before) {
+      let added = after.toSet().difference(before.toSet());
+      let removed = before.toSet().difference(after.toSet());
+      return added.union(removed) == [request.auth.uid].toSet();
+    }
+
+    function text(value, max) {
+      return value is string && value.size() <= max;
     }
 
     // Public profiles: anyone signed in can read; only the owner writes.
@@ -17,6 +32,60 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60;
       allow delete: if false;
+    }
+
+    // The Community feed. You post as yourself, with no kudos or comments
+    // yet; you may delete only your own posts. Anyone signed in may give
+    // or take back their own kudos, and add one to the comment count.
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && text(request.resource.data.authorName, 60)
+        && text(request.resource.data.text, 500)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.kudos.size() == 0
+        && request.resource.data.commentCount == 0;
+      allow update: if signedIn() && (
+        (changes(['kudos'])
+          && onlyMe(request.resource.data.kudos, resource.data.kudos))
+        || (changes(['commentCount'])
+          && request.resource.data.commentCount == resource.data.commentCount + 1)
+      );
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.authorId == request.auth.uid
+          && text(request.resource.data.authorName, 60)
+          && text(request.resource.data.text, 300)
+          && request.resource.data.text.size() > 0;
+        allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+      }
+    }
+
+    // Events and contests. Anyone signed in may add one as its organiser,
+    // and join or leave (only their own id in participantIds).
+    match /events/{eventId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.kind in ['event', 'contest']
+        && text(request.resource.data.title, 80)
+        && request.resource.data.participantIds.size() == 0;
+      allow update: if signedIn() && changes(['participantIds'])
+        && onlyMe(request.resource.data.participantIds, resource.data.participantIds);
+
+      // Your own entry: your name and, for a contest, your distance.
+      match /participants/{uid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && text(request.resource.data.name, 60)
+          && request.resource.data.progressMeters is number
+          && request.resource.data.progressMeters >= 0;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
     }
 
     // Everything else is closed until a feature opens it.

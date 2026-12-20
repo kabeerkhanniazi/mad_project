@@ -13,6 +13,10 @@ import 'package:fitness_habit_tracker/domain/repositories/auth_repository.dart';
 import 'package:fitness_habit_tracker/domain/repositories/exercises_repository.dart';
 import 'package:fitness_habit_tracker/domain/services/location_service.dart';
 import 'package:fitness_habit_tracker/domain/services/notification_service.dart';
+import 'package:fitness_habit_tracker/domain/services/pulse_sensor.dart';
+import 'package:fitness_habit_tracker/domain/services/step_counter.dart';
+import 'package:fitness_habit_tracker/data/repositories/firestore_community_repository.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:fitness_habit_tracker/domain/services/watch_service.dart';
 import 'package:fitness_habit_tracker/presentation/providers/activities_providers.dart';
 import 'package:fitness_habit_tracker/data/sample_data.dart';
@@ -242,6 +246,52 @@ class FakeNotificationService implements NotificationService {
       shown.add(title);
 }
 
+/// The step sensor without a phone. It starts not allowed, so the screens
+/// show the sample readings unless a test grants it and pushes totals.
+class FakeStepCounter implements StepCounter {
+  StepAccess access = StepAccess.denied;
+
+  /// What the permission prompt answers.
+  StepAccess afterRequest = StepAccess.granted;
+  final totalsIn = StreamController<int>.broadcast();
+  int requests = 0;
+
+  @override
+  Future<StepAccess> check() async => access;
+
+  @override
+  Future<StepAccess> request() async {
+    requests++;
+    return access = afterRequest;
+  }
+
+  @override
+  Stream<int> totals() => totalsIn.stream;
+}
+
+/// The camera without a camera: tests push the frames.
+class FakePulseSensor implements PulseSensor {
+  PulseSensorException? startError;
+  StreamController<PulseFrame>? frames;
+  int stops = 0;
+
+  @override
+  Future<Stream<PulseFrame>> start() async {
+    if (startError != null) throw startError!;
+    frames = StreamController<PulseFrame>();
+    return frames!.stream;
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    // Like the real sensor: close() never completes after a cancel.
+    final open = frames;
+    frames = null;
+    if (open != null) unawaited(open.close());
+  }
+}
+
 /// A fresh database in memory: nothing is written to disk.
 AppDatabase memoryDb() => AppDatabase.forTesting(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
@@ -287,6 +337,9 @@ class LabApp {
     this.location,
     this.watch,
     this.notifications,
+    this.steps,
+    this.pulse,
+    this.firestore,
   );
   final WidgetTester tester;
   final ProviderContainer state;
@@ -295,6 +348,11 @@ class LabApp {
   final FakeLocationService location;
   final FakeWatchService watch;
   final FakeNotificationService notifications;
+  final FakeStepCounter steps;
+  final FakePulseSensor pulse;
+
+  /// Firestore in memory: the Community runs on the real repository.
+  final FakeFirebaseFirestore firestore;
 
   static Future<LabApp> open(
     WidgetTester tester,
@@ -317,6 +375,9 @@ class LabApp {
     final location = FakeLocationService();
     final watch = FakeWatchService();
     final notifications = FakeNotificationService();
+    final steps = FakeStepCounter();
+    final pulse = FakePulseSensor();
+    final firestore = FakeFirebaseFirestore();
     // Signed in by default, so the login guard lets every screen open.
     final auth = FakeAuthRepository(
       user: signedIn ? FakeAuthRepository.runner : null,
@@ -329,6 +390,9 @@ class LabApp {
       location: location,
       watch: watch,
       notifications: notifications,
+      stepCounter: steps,
+      pulse: pulse,
+      community: FirestoreCommunityRepository(firestore, auth),
     );
     final container = ProviderContainer(
       // No map tiles: tests have no network.
@@ -355,6 +419,9 @@ class LabApp {
       location,
       watch,
       notifications,
+      steps,
+      pulse,
+      firestore,
     );
   }
 

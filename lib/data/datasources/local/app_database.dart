@@ -177,6 +177,24 @@ class VitalRows extends Table {
   /// Beats per minute, or the systolic (upper) pressure.
   IntColumn get value => integer()();
   IntColumn get diastolic => integer().nullable()();
+
+  /// The watch or the phone camera. Added in schema version 6.
+  TextColumn get source =>
+      textEnum<VitalSource>().withDefault(const Constant('watch'))();
+}
+
+/// Steps per calendar day from the phone's step sensor.
+@DataClassName('StepDayRow')
+class StepDayRows extends Table {
+  /// Local midnight.
+  DateTimeColumn get day => dateTime()();
+  IntColumn get steps => integer()();
+
+  /// The sensor's running total at the last reading on this day.
+  IntColumn get lastTotal => integer()();
+
+  @override
+  Set<Column> get primaryKey => {day};
 }
 
 class RouteConverter extends TypeConverter<List<TrackPoint>, String> {
@@ -209,6 +227,7 @@ class RouteConverter extends TypeConverter<List<TrackPoint>, String> {
     CachedExerciseRows,
     ActivityRows,
     VitalRows,
+    StepDayRows,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -220,8 +239,8 @@ class AppDatabase extends _$AppDatabase {
   @override
   // 1: first release. 2: habit_rows.position (habit list order).
   // 3: cached_exercise_rows (the catalogue offline). 4: activity_rows (GPS).
-  // 5: vital_rows (watch readings).
-  int get schemaVersion => 5;
+  // 5: vital_rows (watch readings). 6: vital_rows.source, step_day_rows.
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -235,7 +254,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) await m.addColumn(habitRows, habitRows.position);
       if (from < 3) await m.createTable(cachedExerciseRows);
       if (from < 4) await m.createTable(activityRows);
-      if (from < 5) await m.createTable(vitalRows);
+      if (from < 5) {
+        await m.createTable(vitalRows); // made with the source column
+      } else if (from < 6) {
+        await m.addColumn(vitalRows, vitalRows.source);
+      }
+      if (from < 6) await m.createTable(stepDayRows);
     },
   );
 

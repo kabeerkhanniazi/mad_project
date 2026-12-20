@@ -8,6 +8,7 @@ import '../providers/activities_providers.dart';
 import '../widgets/activity_card.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/design/metric_tile.dart';
+import '../widgets/post_card.dart';
 import '../widgets/route_map.dart';
 import '../widgets/screen_body.dart';
 import '../widgets/status_view.dart';
@@ -55,6 +56,11 @@ class ActivityDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(a.title),
         actions: [
+          IconButton(
+            tooltip: 'Share to Community',
+            icon: const Icon(Icons.ios_share),
+            onPressed: () => showComposer(context, activity: a),
+          ),
           IconButton(
             tooltip: 'Delete activity',
             icon: const Icon(Icons.delete_outline),

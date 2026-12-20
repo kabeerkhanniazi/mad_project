@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
 import '../providers/settings_providers.dart';
+import '../providers/steps_providers.dart';
 import '../providers/summary_providers.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_shell.dart';
@@ -35,9 +36,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final summary = _month
         ? ref.watch(monthSummaryProvider)
         : ref.watch(weekSummaryProvider(0));
-    final bars = _month
-        ? monthBars(settings.stepsOnDay)
-        : weekBars(settings.stepsOnDay);
+    final stepsOn = ref.watch(stepsOnDayProvider);
+    final bars = _month ? monthBars(stepsOn) : weekBars(stepsOn);
     final period = _month ? 'this month' : 'this week';
     final percent = summary.habitPercent;
 

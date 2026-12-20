@@ -4,13 +4,16 @@ import '../../core/utils/format.dart';
 import 'habits_providers.dart';
 import '../../domain/entities/entities.dart';
 import 'settings_providers.dart';
+import 'steps_providers.dart';
 import 'workouts_providers.dart';
 
 const sampleWeekCount = 4;
 int weekStartDaysAgo(int weeksBack) => today().weekday - 1 + 7 * weeksBack;
-int stepStreak(TrackerSettings settings) {
-  var streak = (settings.stepsOnDay(0) ?? 0) >= settings.stepGoal ? 1 : 0;
-  for (var d = 1; (settings.stepsOnDay(d) ?? 0) >= settings.stepGoal; d++) {
+
+/// Days in a row with the goal met, counting today only once it is met.
+int stepStreak(int? Function(int daysAgo) steps, int goal) {
+  var streak = (steps(0) ?? 0) >= goal ? 1 : 0;
+  for (var d = 1; (steps(d) ?? 0) >= goal; d++) {
     streak++;
   }
   return streak;
@@ -30,6 +33,7 @@ final monthSummaryProvider = Provider<PeriodSummary>(
 
 PeriodSummary _summarise(Ref ref, int oldest, int newest) {
   final settings = ref.watch(settingsProvider);
+  final stepsOn = ref.watch(stepsOnDayProvider);
   final habits = ref.watch(habitsProvider).valueOrNull ?? emptyHabitLog;
   // While the database is still loading, the totals count no workouts.
   final workouts =
@@ -38,7 +42,7 @@ PeriodSummary _summarise(Ref ref, int oldest, int newest) {
       );
   var steps = 0, tracked = 0, met = 0, done = 0, due = 0;
   for (int day = newest; day <= oldest; day++) {
-    final count = settings.stepsOnDay(day);
+    final count = stepsOn(day);
     if (count != null) {
       tracked++;
       steps += count;
