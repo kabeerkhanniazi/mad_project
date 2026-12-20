@@ -8,7 +8,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
+import '../providers/activities_providers.dart' show locationServiceProvider;
 import '../providers/auth_providers.dart';
+import '../providers/reminders_providers.dart';
 import '../providers/settings_providers.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../widgets/app_card.dart';
@@ -80,6 +82,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (time != null && mounted) {
       _save(_settings.update(reminderMinutes: time.hour * 60 + time.minute));
     }
+  }
+
+  /// Android 13+ asks once or twice; after that only Settings can change
+  /// it, so a refusal says where to go.
+  Future<bool> _askForNotifications() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final openSettings = ref.read(locationServiceProvider).openAppSettings;
+    final allowed = await ref
+        .read(notificationServiceProvider)
+        .requestPermission();
+    if (!allowed) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text(
+              'Notifications are off for this app, so reminders will not show.',
+            ),
+            action: SnackBarAction(label: 'Settings', onPressed: openSettings),
+          ),
+        );
+    }
+    return allowed;
+  }
+
+  Future<void> _testReminder() async {
+    if (!await _askForNotifications()) return;
+    await ref
+        .read(notificationServiceProvider)
+        .showNow(
+          title: 'Time to log today',
+          body: 'Tick your habits and log your workout.',
+        );
   }
 
   Future<void> _pickTheme() async {
@@ -208,10 +243,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   secondary: const Icon(Icons.notifications_outlined),
                   title: const Text('Daily reminder'),
                   subtitle: const Text(
-                    'Show the reminder time for this session',
+                    'A notification every day at the time below',
                   ),
                   value: settings.dailyReminder,
-                  onChanged: (v) => _save(_settings.update(reminder: v)),
+                  onChanged: (v) async {
+                    if (v) await _askForNotifications();
+                    if (mounted) _save(_settings.update(reminder: v));
+                  },
                 ),
                 if (settings.dailyReminder)
                   ListTile(
@@ -221,6 +259,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: _pickTime,
                   ),
+                ListTile(
+                  key: const Key('settings-test-reminder'),
+                  leading: const Icon(Icons.notifications_active_outlined),
+                  title: const Text('Send a test reminder'),
+                  subtitle: const Text('Shows one notification now'),
+                  onTap: _testReminder,
+                ),
               ],
             ),
           ),

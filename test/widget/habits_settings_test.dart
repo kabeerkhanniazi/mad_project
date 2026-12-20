@@ -163,6 +163,8 @@ void main() {
       await a.textTap('Turn off step tracking');
       expect(find.text('Step tracking is off'), findsOneWidget);
       await a.textTap('Continue without tracking');
+      // Further down the Settings list since the Devices section.
+      await a.see(find.text('Step tracking: off'));
       expect(find.text('Step tracking: off'), findsOneWidget);
       await a.textTap('Step tracking: off');
       await a.key('enable-steps');

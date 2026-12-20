@@ -11,6 +11,8 @@ import 'package:fitness_habit_tracker/data/datasources/watch/luna_watch_service.
 import 'package:fitness_habit_tracker/data/repositories/drift_vitals_repository.dart';
 import 'package:fitness_habit_tracker/domain/repositories/vitals_repository.dart';
 import 'package:fitness_habit_tracker/domain/services/watch_service.dart';
+import 'package:fitness_habit_tracker/data/datasources/device/local_notification_service.dart';
+import 'package:fitness_habit_tracker/domain/services/notification_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';
@@ -33,6 +35,7 @@ void main() {
     // The real watch: making it touches no Bluetooth until connect().
     expect(getIt<WatchService>(), isA<LunaWatchService>());
     expect(getIt<WatchService>().status.link, WatchLink.disconnected);
+    expect(getIt<NotificationService>(), isA<LocalNotificationService>());
     // Lazy singletons: every screen shares one repository.
     expect(
       identical(getIt<WorkoutsRepository>(), getIt<WorkoutsRepository>()),

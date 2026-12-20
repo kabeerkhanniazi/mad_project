@@ -1,6 +1,6 @@
 /// S08 Habit editor (template: FORM). Create a custom habit, start from a
-/// fitness template, or edit an existing habit. Reminders become phone
-/// notifications in the hardware session.
+/// fitness template, or edit an existing habit. A reminder time becomes a
+/// phone notification on the habit's days (see reminderPlanProvider).
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/format.dart';
 import '../../app/spacing.dart';
 import '../providers/habits_providers.dart';
+import '../providers/reminders_providers.dart';
 import '../../domain/entities/entities.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/primary_button.dart';
@@ -101,8 +102,17 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
       if (mounted) showSnack(context, 'Could not save: $e');
       return;
     }
+    // A reminder needs the notification permission (Android 13+ asks).
+    final allowed =
+        !_remind ||
+        await ref.read(notificationServiceProvider).requestPermission();
     if (!mounted) return;
-    showSnack(context, 'Habit saved');
+    showSnack(
+      context,
+      allowed
+          ? 'Habit saved'
+          : 'Habit saved. Notifications are off, so its reminder will not show.',
+    );
     backOr(context, '/habits');
   }
 

@@ -13,6 +13,7 @@ import '../../core/utils/format.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/services/location_service.dart';
 import '../providers/activities_providers.dart';
+import '../providers/reminders_providers.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/route_map.dart';
 
@@ -81,9 +82,12 @@ class _RecordScreenState extends ConsumerState<RecordScreen>
     _preview = null;
   }
 
-  void _start() {
+  Future<void> _start() async {
     _stopPreview(); // the recording stream takes over
-    ref.read(recordingProvider.notifier).start();
+    // So the "Recording your activity" notification can show (Android
+    // 13+). Recording starts either way.
+    await ref.read(notificationServiceProvider).requestPermission();
+    if (mounted) ref.read(recordingProvider.notifier).start();
   }
 
   Future<void> _finish() async {

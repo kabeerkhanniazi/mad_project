@@ -12,6 +12,7 @@ import 'package:fitness_habit_tracker/data/datasources/local/app_database.dart';
 import 'package:fitness_habit_tracker/domain/repositories/auth_repository.dart';
 import 'package:fitness_habit_tracker/domain/repositories/exercises_repository.dart';
 import 'package:fitness_habit_tracker/domain/services/location_service.dart';
+import 'package:fitness_habit_tracker/domain/services/notification_service.dart';
 import 'package:fitness_habit_tracker/domain/services/watch_service.dart';
 import 'package:fitness_habit_tracker/presentation/providers/activities_providers.dart';
 import 'package:fitness_habit_tracker/data/sample_data.dart';
@@ -213,6 +214,34 @@ class FakeWatchService implements WatchService {
   Stream<int> liveHeartRate() => live.stream;
 }
 
+/// Notifications without a phone: tests choose the permission answer and
+/// read what would be scheduled or shown.
+class FakeNotificationService implements NotificationService {
+  bool allowed = true;
+  int requests = 0;
+
+  /// The reminders as last scheduled, and how many times that happened.
+  List<Reminder> scheduled = const [];
+  int schedules = 0;
+  final shown = <String>[];
+
+  @override
+  Future<bool> requestPermission() async {
+    requests++;
+    return allowed;
+  }
+
+  @override
+  Future<void> schedule(List<Reminder> reminders) async {
+    schedules++;
+    scheduled = [...reminders];
+  }
+
+  @override
+  Future<void> showNow({required String title, required String body}) async =>
+      shown.add(title);
+}
+
 /// A fresh database in memory: nothing is written to disk.
 AppDatabase memoryDb() => AppDatabase.forTesting(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
@@ -257,6 +286,7 @@ class LabApp {
     this.auth,
     this.location,
     this.watch,
+    this.notifications,
   );
   final WidgetTester tester;
   final ProviderContainer state;
@@ -264,6 +294,7 @@ class LabApp {
   final FakeAuthRepository auth;
   final FakeLocationService location;
   final FakeWatchService watch;
+  final FakeNotificationService notifications;
 
   static Future<LabApp> open(
     WidgetTester tester,
@@ -285,6 +316,7 @@ class LabApp {
     if (database == null) addTearDown(db.close);
     final location = FakeLocationService();
     final watch = FakeWatchService();
+    final notifications = FakeNotificationService();
     // Signed in by default, so the login guard lets every screen open.
     final auth = FakeAuthRepository(
       user: signedIn ? FakeAuthRepository.runner : null,
@@ -296,6 +328,7 @@ class LabApp {
       auth: auth,
       location: location,
       watch: watch,
+      notifications: notifications,
     );
     final container = ProviderContainer(
       // No map tiles: tests have no network.
@@ -314,7 +347,15 @@ class LabApp {
       router.dispose();
       container.dispose();
     });
-    return LabApp(tester, container, router, auth, location, watch);
+    return LabApp(
+      tester,
+      container,
+      router,
+      auth,
+      location,
+      watch,
+      notifications,
+    );
   }
 
   Future<void> go(String path) async {

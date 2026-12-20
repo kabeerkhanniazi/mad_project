@@ -9,6 +9,7 @@ import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
 import '../../data/datasources/device/geolocator_location_service.dart';
+import '../../data/datasources/device/local_notification_service.dart';
 import '../../data/datasources/local/app_database.dart';
 import '../../data/repositories/drift_activities_repository.dart';
 import '../../data/repositories/drift_habits_repository.dart';
@@ -28,6 +29,7 @@ import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/vitals_repository.dart';
 import '../../domain/repositories/workouts_repository.dart';
 import '../../domain/services/location_service.dart';
+import '../../domain/services/notification_service.dart';
 import '../../domain/services/watch_service.dart';
 
 final getIt = GetIt.instance;
@@ -42,6 +44,7 @@ Future<void> configureDependencies({
   AuthRepository? auth,
   LocationService? location,
   WatchService? watch,
+  NotificationService? notifications,
 }) async {
   await getIt.reset();
   getIt
@@ -70,6 +73,9 @@ Future<void> configureDependencies({
     )
     // One watch connection for the whole app.
     ..registerLazySingleton<WatchService>(() => watch ?? LunaWatchService())
+    ..registerLazySingleton<NotificationService>(
+      () => notifications ?? LocalNotificationService(),
+    )
     ..registerLazySingleton<SettingsRepository>(
       () => DriftSettingsRepository(getIt()),
     )
