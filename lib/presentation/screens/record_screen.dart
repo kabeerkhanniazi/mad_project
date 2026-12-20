@@ -117,6 +117,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen>
         ? (_previewFix ?? rec.lastFix)
         : (rec.lastFix ?? _previewFix);
     return Scaffold(
+      // The Save sheet makes room for the keyboard itself; the map and the
+      // controls behind it stay as they are.
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           Positioned.fill(
@@ -602,7 +605,7 @@ class _SaveSheetState extends State<_SaveSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final r = widget.recording;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
         0,

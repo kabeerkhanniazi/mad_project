@@ -363,11 +363,17 @@ class LabApp {
     List<Override> overrides = const [],
     bool settle = true,
     bool signedIn = true,
+
+    /// Integration tests: keep the phone's real screen size and density, so
+    /// the real keyboard and system bars take their real share of it.
+    bool deviceView = false,
   }) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = Size(width, height);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    if (!deviceView) {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, height);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    }
     // A fresh in-memory database per app, unless a test shares one to
     // simulate a restart. get_it hands it to every repository.
     final db = database ?? memoryDb();

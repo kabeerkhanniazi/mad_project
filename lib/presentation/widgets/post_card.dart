@@ -230,7 +230,8 @@ class _ComposeSheetState extends ConsumerState<_ComposeSheet> {
     final latest =
         widget.initial ??
         (ref.watch(activitiesProvider).valueOrNull ?? const []).firstOrNull;
-    return Padding(
+    // Scrolls when the keyboard leaves little room (small phones, big fonts).
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
         0,
